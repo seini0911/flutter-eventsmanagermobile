@@ -1,0 +1,97 @@
+{
+  "canvas": { "w": 1200, "h": 720 },
+  "lanes": [
+    { "x": 20, "w": 180, "title": "People & devices" },
+    { "x": 250, "w": 180, "title": "Edge" },
+    { "x": 480, "w": 200, "title": "JOSENT applications" },
+    { "x": 730, "w": 200, "title": "Data & processing" },
+    { "x": 980, "w": 200, "title": "External services" }
+  ],
+  "nodes": [
+    { "id": "guest", "x": 110, "y": 130, "label": "Guest phone", "sub": "browser · 2G/3G", "group": "client", "desc": "Guests open their personal invitation link from WhatsApp or SMS. No app and no account. The page must be usable on 3G in under 3 seconds." },
+    { "id": "mobile", "x": 110, "y": 340, "label": "Flutter app", "sub": "organisers · owners · scanner", "group": "client", "desc": "The mobile app for organisers, hall owners, providers, approvers and the welcome team. Works offline for drafts, guest lists and check-in." },
+    { "id": "staff", "x": 110, "y": 560, "label": "Staff browser", "sub": "council · JOSENT Control", "group": "client", "desc": "Council staff use the back-office, and JOSENT staff use JOSENT Control, both in a desktop browser with MFA." },
+    { "id": "cdn", "x": 340, "y": 340, "label": "CDN + WAF", "sub": "cache · firewall", "group": "edge", "desc": "Serves pages and images from servers close to users in Africa, and blocks attacks (WAF, DDoS protection) before they reach JOSENT." },
+    { "id": "web", "x": 580, "y": 150, "label": "Next.js", "sub": "guest pages · Studio · admin", "group": "app", "desc": "Everything opened in a browser. Guest pages are rendered on the server with almost no JavaScript, so they are light on slow networks." },
+    { "id": "api", "x": 580, "y": 360, "label": "Go API", "sub": "modular monolith", "group": "app", "desc": "One Go service with clear modules: identity, tenants, workflow, studio, events, guests, halls, providers, payments, notifications, audit. It checks permissions and keeps each council's data separate." },
+    { "id": "worker", "x": 580, "y": 580, "label": "Go workers", "sub": "jobs · schedules", "group": "app", "desc": "Background jobs: rendering exports, sending messages, hold expiry, approval deadlines and escalations, daily reconciliation. Safe to retry." },
+    { "id": "pg", "x": 830, "y": 200, "label": "PostgreSQL", "sub": "primary + replica", "group": "data", "desc": "The source of truth. It enforces 'no double booking' with an exclusion constraint, and keeps councils' data separate with row-level security. It also stores the job queue." },
+    { "id": "redis", "x": 830, "y": 360, "label": "Redis", "sub": "rate limits · cache", "group": "data", "desc": "Fast counters for OTP and login limits (brute-force protection), sessions and hot data." },
+    { "id": "s3", "x": 830, "y": 500, "label": "Object storage", "sub": "designs · exports · photos", "group": "data", "desc": "Stores files: template assets, exported PNG/PDF/MP4, hall photos and documents. Private files use signed links." },
+    { "id": "render", "x": 830, "y": 630, "label": "Render engine", "sub": "Chromium · FFmpeg", "group": "data", "desc": "Turns a design into a PNG, PDF or MP4 on the server, so every phone gets the same high-quality result." },
+    { "id": "agg", "x": 1080, "y": 200, "label": "Aggregators", "sub": "CinetPay · Kpay", "group": "ext", "desc": "Licensed payment providers. JOSENT asks them to collect a payment and they confirm it by webhook. Money goes to the beneficiary; JOSENT never holds it." },
+    { "id": "momo", "x": 1080, "y": 340, "label": "MTN · Orange", "sub": "mobile money", "group": "ext", "desc": "The payer confirms the payment on their phone (USSD or push) with their mobile money PIN." },
+    { "id": "notif", "x": 1080, "y": 480, "label": "Messaging", "sub": "WhatsApp · SMS · push", "group": "ext", "desc": "Sends invitations, OTP codes, reminders and approval notifications. Falls back from WhatsApp to SMS." },
+    { "id": "obs", "x": 1080, "y": 620, "label": "Observability", "sub": "metrics · logs · alerts", "group": "ext", "desc": "Collects metrics, logs and traces. It feeds the Infrastructure and Security screens in JOSENT Control and raises alerts." }
+  ],
+  "edges": [
+    { "id": "guest-cdn", "from": "guest", "to": "cdn" },
+    { "id": "staff-cdn", "from": "staff", "to": "cdn" },
+    { "id": "cdn-web", "from": "cdn", "to": "web" },
+    { "id": "web-api", "from": "web", "to": "api" },
+    { "id": "mobile-api", "from": "mobile", "to": "api" },
+    { "id": "api-pg", "from": "api", "to": "pg" },
+    { "id": "api-redis", "from": "api", "to": "redis" },
+    { "id": "api-s3", "from": "api", "to": "s3" },
+    { "id": "cdn-s3", "from": "cdn", "to": "s3" },
+    { "id": "api-worker", "from": "api", "to": "worker" },
+    { "id": "worker-pg", "from": "worker", "to": "pg" },
+    { "id": "worker-render", "from": "worker", "to": "render" },
+    { "id": "render-s3", "from": "render", "to": "s3" },
+    { "id": "worker-notif", "from": "worker", "to": "notif" },
+    { "id": "api-agg", "from": "api", "to": "agg" },
+    { "id": "agg-momo", "from": "agg", "to": "momo" },
+    { "id": "agg-api", "from": "agg", "to": "api", "curve": 60 },
+    { "id": "api-obs", "from": "api", "to": "obs" },
+    { "id": "worker-obs", "from": "worker", "to": "obs" }
+  ],
+  "scenarios": [
+    {
+      "name": "A guest opens an invitation",
+      "steps": [
+        { "edge": "guest-cdn", "text": "Brenda's guest taps the link josent.cm/i/8F3K2 in WhatsApp. The request reaches the nearest CDN server." },
+        { "edge": "cdn-web", "text": "Next.js renders the invitation page on the server: plain HTML, almost no JavaScript, so it shows quickly even on 3G." },
+        { "edge": "web-api", "text": "The page asks the Go API for this guest's invitation: name, table, programme." },
+        { "edge": "api-pg", "text": "PostgreSQL finds the guest by the unique invitation code. Nobody needs an account." },
+        { "edge": "cdn-s3", "text": "Images come from storage through the CDN, compressed (AVIF/WebP) and loaded after the text." },
+        { "node": "guest", "text": "The guest reads the invitation and taps RSVP. It works even if JavaScript fails to load." }
+      ]
+    },
+    {
+      "name": "An organiser pays for an export",
+      "steps": [
+        { "edge": "mobile-api", "text": "In the app, the organiser chooses 'Animated status · 1 000 FCFA' and Orange Money." },
+        { "edge": "api-pg", "text": "The API creates a payment with a unique idempotency key, so it can never be charged twice." },
+        { "edge": "api-agg", "text": "The API asks the aggregator (CinetPay or Kpay) to collect 1 000 FCFA." },
+        { "edge": "agg-momo", "text": "Orange Money sends a confirmation request to the organiser's phone. They enter their PIN." },
+        { "edge": "agg-api", "text": "The aggregator calls JOSENT back (webhook). The API checks the signature and confirms the status with the aggregator." },
+        { "edge": "api-worker", "text": "Payment succeeded: a render job is queued in the same transaction." },
+        { "edge": "worker-render", "text": "A worker renders the 15-second MP4 with FFmpeg and Chromium." },
+        { "edge": "render-s3", "text": "The file is saved in storage and a download link is ready." },
+        { "edge": "worker-notif", "text": "The organiser gets a notification and a receipt by SMS." }
+      ]
+    },
+    {
+      "name": "A council hall is booked",
+      "steps": [
+        { "edge": "mobile-api", "text": "Brenda requests the Bonanjo hall for 14 February." },
+        { "edge": "api-pg", "text": "The booking is inserted as a HOLD. The database refuses any overlapping booking, so a double booking is impossible." },
+        { "edge": "api-worker", "text": "Jobs are scheduled for the hold's expiry and for each approval step's deadline, as set in the council's configuration." },
+        { "edge": "worker-notif", "text": "The first approver (e.g. the domain agent) is notified by WhatsApp and e-mail." },
+        { "edge": "staff-cdn", "text": "The approver opens the council back-office in a browser." },
+        { "edge": "web-api", "text": "They approve. The API checks their role and the council's workflow, then records the decision." },
+        { "edge": "api-pg", "text": "The decision is written to the hash-chained audit log. The next step starts, or the deposit is requested." },
+        { "edge": "api-agg", "text": "The deposit is paid to the council's configured payout channel. JOSENT records it but does not hold the money." }
+      ]
+    },
+    {
+      "name": "An attacker tries to guess OTP codes",
+      "steps": [
+        { "edge": "mobile-api", "text": "A bot sends many OTP attempts for one phone number from several IP addresses." },
+        { "edge": "api-redis", "text": "Redis counts attempts per phone, device and IP. After the limit, the API refuses and locks progressively." },
+        { "node": "cdn", "text": "Repeated offenders are blocked at the WAF before they reach JOSENT." },
+        { "edge": "api-obs", "text": "Security events are sent to observability. JOSENT Control's Security Center shows the attack and raises an alert." }
+      ]
+    }
+  ]
+}

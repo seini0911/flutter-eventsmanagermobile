@@ -4,20 +4,34 @@ The main entities only. Every table also has `id` (UUID), `created_at` and `upda
 
 ```mermaid
 erDiagram
-  USER ||--o{ MEMBERSHIP : has
-  TENANT ||--o{ MEMBERSHIP : has
-  TENANT ||--o{ CONFIG_VERSION : configures
+  USER ||--o{ DEVICE_SESSION : "signs in with"
+  USER ||--o{ MEMBERSHIP : "belongs through"
+  TENANT ||--o{ MEMBERSHIP : "has members"
+  TENANT ||--o{ ROLE : defines
+  TENANT ||--o{ CONFIG_VERSION : "is configured by"
   TENANT ||--o{ HALL : owns
+  TENANT ||--o| PROVIDER_PROFILE : "may be"
   HALL ||--o{ BOOKING : receives
-  BOOKING ||--o{ APPROVAL_TASK : needs
-  WORKFLOW_VERSION ||--o{ BOOKING : pinned_by
+  HALL ||--o{ CALENDAR_BLOCK : "is blocked by"
+  BOOKING ||--o{ APPROVAL_TASK : "is approved through"
+  CONFIG_VERSION ||--o{ BOOKING : "is pinned by"
   USER ||--o{ EVENT : organises
+  EVENT ||--o{ CO_ORGANISER : "is shared with"
   EVENT ||--o{ GUEST : invites
-  EVENT ||--o{ DESIGN : uses
+  GUEST ||--o{ MESSAGE : receives
+  EVENT ||--o{ GIFT_CONTRIBUTION : collects
+  EVENT |o--o{ BOOKING : "takes place in"
+  TEMPLATE ||--o{ DESIGN : "is the base of"
+  EVENT |o--o{ DESIGN : uses
   DESIGN ||--o{ EXPORT : produces
-  PROVIDER ||--o{ QUOTE : sends
+  EVENT ||--o{ QUOTE_REQUEST : needs
   QUOTE_REQUEST ||--o{ QUOTE : collects
-  PAYMENT }o--|| PAYOUT_ACCOUNT : pays_to
+  PROVIDER_PROFILE ||--o{ QUOTE : sends
+  PROVIDER_PROFILE ||--o{ REVIEW : "is rated in"
+  PAYOUT_ACCOUNT ||--o{ PAYMENT : receives
+  PAYMENT ||--o{ PAYMENT_EVENT : "is tracked by"
+  PAYMENT ||--o| RECEIPT : "is proven by"
+  EXPORT |o--o| PAYMENT : "is paid by"
 ```
 
 ## Identity and tenants

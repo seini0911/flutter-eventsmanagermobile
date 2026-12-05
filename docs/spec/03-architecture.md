@@ -21,8 +21,8 @@
 ```mermaid
 flowchart LR
   subgraph Clients
-    M[Flutter app]:::c
-    W[Next.js web<br/>guest pages · Studio · back-office · Control]:::c
+    M[Flutter app]
+    W[Next.js web<br/>guest pages · Studio · back-office · Control]
   end
   CDN[CDN + WAF] --> W
   M --> API
@@ -38,7 +38,6 @@ flowchart LR
   R --> S3[(Object storage)]
   MOD <--> PAY[Payment adapters<br/>CinetPay · Kpay · …]
   PAY <-->|webhooks| AGG[Aggregators]
-  classDef c fill:#efe7ff,stroke:#7B4FD6
 ```
 
 ### Backend modules
