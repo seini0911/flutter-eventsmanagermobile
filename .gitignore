@@ -41,3 +41,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# docs/: working material (decks, prototypes, exports) stays local.
+# Only the durable specification and decision records are versioned.
+/docs/*
+!/docs/spec/
+
+# Local tool output
+/.playwright-mcp/
