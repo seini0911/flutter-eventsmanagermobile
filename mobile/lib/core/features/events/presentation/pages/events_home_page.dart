@@ -1,7 +1,5 @@
-import 'package:education_app_ui/core/features/events/presentation/screens/display_event_categories_screen.dart';
-import 'package:education_app_ui/core/features/events/presentation/screens/display_events_by_title_screen.dart';
-import 'package:education_app_ui/widgets/header_with_image.dart';
-import 'package:education_app_ui/widgets/header_with_search.dart';
+import 'package:josent/widgets/header_with_image.dart';
+import 'package:josent/widgets/header_with_search.dart';
 import 'package:flutter/material.dart';
 
 class EventsHomePage extends StatelessWidget {
@@ -10,7 +8,7 @@ class EventsHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
+      body: SizedBox(
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
         child: Column(
@@ -50,7 +48,7 @@ class EventsHomePage extends StatelessWidget {
                       child: Container(
                         width: MediaQuery.of(context).size.width,
                         height: 250,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.white,
                         ),
                         child: Stack(
@@ -62,7 +60,7 @@ class EventsHomePage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text("Recommended", style: TextStyle(color: Color.fromARGB(255, 58, 2, 131).withOpacity(0.9), fontSize: 20, fontWeight: FontWeight.bold),),
+                                  Text("Recommended", style: TextStyle(color: const Color.fromARGB(255, 58, 2, 131).withOpacity(0.9), fontSize: 20, fontWeight: FontWeight.bold),),
                                   // Padding(
                                   //   padding: const EdgeInsets.only(right: 12.0),
                                   //   child: Row(

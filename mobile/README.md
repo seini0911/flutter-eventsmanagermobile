@@ -1,16 +1,23 @@
-# education_app_ui
+# JOSENT mobile (Flutter)
 
-A new Flutter project.
+The JOSENT app for organisers, hall owners, providers, approvers and the welcome team (scanner).
+State management: BLoC. Spec: `../docs/spec/` (product, configuration, architecture).
 
-## Getting Started
+## Run locally
+```bash
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080   # Android emulator → API on the host
+```
 
-This project is a starting point for a Flutter application.
+## Checks (same as CI)
+```bash
+flutter analyze
+flutter test
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Build in Docker (no local Flutter needed)
+From the repository root:
+```bash
+docker compose --profile mobile run --rm mobile-build   # writes build/app/outputs/flutter-apk/app-release.apk
+```
+A phone app cannot *run* inside Docker. The container gives every machine and CI the same SDK for analysis, tests and APK builds.

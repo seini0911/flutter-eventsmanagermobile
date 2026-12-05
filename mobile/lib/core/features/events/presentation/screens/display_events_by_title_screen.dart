@@ -1,6 +1,6 @@
 
-import 'package:education_app_ui/core/features/events/presentation/widgets/popular_event_card_widget.dart';
-import 'package:education_app_ui/core/models/event/event_model.dart';
+import 'package:josent/core/features/events/presentation/widgets/popular_event_card_widget.dart';
+import 'package:josent/core/models/event/event_model.dart';
 import 'package:flutter/material.dart';
 
 class DisplayEventsByTitle extends StatelessWidget {
@@ -25,7 +25,7 @@ class DisplayEventsByTitle extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(sectionTitle, style: TextStyle(color: Color.fromARGB(255, 58, 2, 131).withOpacity(0.9), fontSize: 20, fontWeight: FontWeight.bold),),
+                Text(sectionTitle, style: TextStyle(color: const Color.fromARGB(255, 58, 2, 131).withOpacity(0.9), fontSize: 20, fontWeight: FontWeight.bold),),
                 GestureDetector(
                   onTap: (){
                     //go to all events page
@@ -41,7 +41,7 @@ class DisplayEventsByTitle extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 15,),
+          const SizedBox(height: 15,),
     
           //Grid view of all cards
            SizedBox(

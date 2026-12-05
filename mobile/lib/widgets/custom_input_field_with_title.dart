@@ -12,7 +12,7 @@ class CustomInputFieldWithTitle extends StatelessWidget {
         children: [
           //event name
             Text(fieldTitleText, style: TextStyle(fontSize:18, fontWeight: FontWeight.bold,color:  Colors.black.withOpacity(0.7)),),
-            SizedBox(height: 5,),
+            const SizedBox(height: 5,),
             Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
             height: 60,

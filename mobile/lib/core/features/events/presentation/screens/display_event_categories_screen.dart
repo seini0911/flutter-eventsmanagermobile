@@ -1,4 +1,4 @@
-import 'package:education_app_ui/core/features/events/presentation/widgets/event_category_widget.dart';
+import 'package:josent/core/features/events/presentation/widgets/event_category_widget.dart';
 import 'package:flutter/material.dart';
 
 class DisplayEventCategories extends StatelessWidget {

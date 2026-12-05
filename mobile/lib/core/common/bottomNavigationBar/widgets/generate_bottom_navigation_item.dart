@@ -1,4 +1,3 @@
-import 'package:education_app_ui/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 BottomNavigationBarItem createBottomNavigationItem({

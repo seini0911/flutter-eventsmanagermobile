@@ -1,4 +1,4 @@
-package com.example.education_app_ui
+package cm.josent.app
 
 import io.flutter.embedding.android.FlutterActivity
 

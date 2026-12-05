@@ -1,7 +1,6 @@
 import 'dart:math';
 
-import 'package:education_app_ui/core/models/event/event_category_model.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:josent/core/models/event/event_category_model.dart';
 import 'package:flutter/material.dart';
 
 import '../models/event/event_model.dart';

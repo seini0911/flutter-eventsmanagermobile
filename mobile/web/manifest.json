@@ -1,6 +1,6 @@
 {
-    "name": "education_app_ui",
-    "short_name": "education_app_ui",
+    "name": "JOSENT",
+    "short_name": "JOSENT",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

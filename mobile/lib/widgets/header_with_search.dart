@@ -9,7 +9,7 @@ class HeaderWithSearch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: MediaQuery.of(context).size.height * 0.25,
       child: Stack(
@@ -46,7 +46,7 @@ class HeaderWithSearch extends StatelessWidget {
                         color: Colors.purple,
                         borderRadius: BorderRadius.circular(10)
                       ),
-                      child: Icon(Icons.find_replace_rounded, color: Colors.white,),
+                      child: const Icon(Icons.find_replace_rounded, color: Colors.white,),
                     )
                     // suffixIcon: Icon(Icons.)
                   ),

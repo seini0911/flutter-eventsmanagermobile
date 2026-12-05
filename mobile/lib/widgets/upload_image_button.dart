@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class UploadImageButton extends StatelessWidget {
@@ -15,7 +14,7 @@ class UploadImageButton extends StatelessWidget {
           color: Colors.deepPurple[100],
           borderRadius: BorderRadius.circular(20)
         ),
-        child: Icon(Icons.camera_alt, size: 35, color: Colors.deepPurple,)),
+        child: const Icon(Icons.camera_alt, size: 35, color: Colors.deepPurple,)),
     );
   }
 }

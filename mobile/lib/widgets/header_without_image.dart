@@ -1,6 +1,4 @@
-import 'package:education_app_ui/core/common/app_navigator.dart';
-import 'package:education_app_ui/core/common/presentation/pages/home/home_page.dart';
-import 'package:education_app_ui/core/features/events/presentation/pages/events_home_page.dart';
+import 'package:josent/core/common/app_navigator.dart';
 import 'package:flutter/material.dart';
 
 class HeaderWithoutImage extends StatelessWidget {
@@ -29,7 +27,7 @@ class HeaderWithoutImage extends StatelessWidget {
               color: headerColor!= null ? textColor: Colors.white,size: 30,)),
             Text(text, style: TextStyle(
               color: headerColor!=null && textColor == null? Colors.deepPurple[400]: textColor, fontSize: 22, fontWeight: FontWeight.bold),),
-            SizedBox(width: 25,)
+            const SizedBox(width: 25,)
           ],
         ),
       ),

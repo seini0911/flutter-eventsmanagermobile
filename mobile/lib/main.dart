@@ -1,6 +1,6 @@
 
-import 'package:education_app_ui/core/common/bottomNavigationBar/bloc/navigation_bloc.dart';
-import 'package:education_app_ui/core/common/presentation/pages/welcome/welcome_page.dart';
+import 'package:josent/core/common/bottomNavigationBar/bloc/navigation_bloc.dart';
+import 'package:josent/core/common/presentation/pages/welcome/welcome_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,7 +15,7 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (_)=> NavigationBloc()),
       ],
-      child: MaterialApp(
+      child: const MaterialApp(
         debugShowCheckedModeBanner: false,
         home: WelcomePage(),
       ),

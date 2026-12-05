@@ -14,8 +14,8 @@ class CustomRoundedButton extends StatelessWidget {
         child: InkWell(
           onTap: action,
           child: Container(
-            padding: EdgeInsets.symmetric(vertical: 15, horizontal: 80),
-            child: Text(btnText, style: TextStyle(
+            padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 80),
+            child: Text(btnText, style: const TextStyle(
               color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.w600

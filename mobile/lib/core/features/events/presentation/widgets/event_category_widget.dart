@@ -22,8 +22,8 @@ class EventCategoryWidget extends StatelessWidget {
               ),
               child: Icon(icon, size: 35, color: Colors.white,),
             ),
-            SizedBox(height: 5,),
-            Text(categoryName, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),)
+            const SizedBox(height: 5,),
+            Text(categoryName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),)
             //Event category name
           ],
         ),

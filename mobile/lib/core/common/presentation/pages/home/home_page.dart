@@ -1,12 +1,12 @@
-import 'package:education_app_ui/core/common/bottomNavigationBar/bloc/navigation_bloc.dart';
-import 'package:education_app_ui/core/common/bottomNavigationBar/bloc/navigation_state.dart';
-import 'package:education_app_ui/core/common/bottomNavigationBar/widgets/bottom_navigation_bar.dart';
-import 'package:education_app_ui/core/common/bottomNavigationBar/widgets/generate_bottom_navigation_item.dart';
-import 'package:education_app_ui/core/features/events/presentation/pages/events_home_page.dart';
-import 'package:education_app_ui/core/features/events/presentation/pages/favorite_events_page.dart';
-import 'package:education_app_ui/core/features/events/presentation/pages/new_event_page.dart';
-import 'package:education_app_ui/core/features/location/presentation/pages/location_settings_page.dart';
-import 'package:education_app_ui/core/features/profile/presentation/pages/profile_page.dart';
+import 'package:josent/core/common/bottomNavigationBar/bloc/navigation_bloc.dart';
+import 'package:josent/core/common/bottomNavigationBar/bloc/navigation_state.dart';
+import 'package:josent/core/common/bottomNavigationBar/widgets/bottom_navigation_bar.dart';
+import 'package:josent/core/common/bottomNavigationBar/widgets/generate_bottom_navigation_item.dart';
+import 'package:josent/core/features/events/presentation/pages/events_home_page.dart';
+import 'package:josent/core/features/events/presentation/pages/favorite_events_page.dart';
+import 'package:josent/core/features/events/presentation/pages/new_event_page.dart';
+import 'package:josent/core/features/location/presentation/pages/location_settings_page.dart';
+import 'package:josent/core/features/profile/presentation/pages/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,19 +15,19 @@ class HomePage extends StatelessWidget {
   
   final mainPages = [
     /*---------------HomePage---------------*/
-    EventsHomePage(),
+    const EventsHomePage(),
 
    /*---------------LocationPage---------------*/
-    LocationSettingsPage(),
+    const LocationSettingsPage(),
 
     /*---------------NewEventPage---------------*/
-    NewEventPage(),
+    const NewEventPage(),
 
     /*---------------FavoriteEventsPage---------------*/
-    FavoriteEventsPage(),
+    const FavoriteEventsPage(),
 
     /*---------------ProfilePage---------------*/
-    ProfilePage(),
+    const ProfilePage(),
   ];
   @override
   Widget build(BuildContext context) {
@@ -59,6 +59,6 @@ class HomePage extends StatelessWidget {
         },
       )
        /* ----------------- END BOTTOM NAVIGATION BAR ----------------- */
-    );;
+    );
   }
 }

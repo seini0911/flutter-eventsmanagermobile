@@ -1,4 +1,4 @@
-import 'package:education_app_ui/core/common/presentation/pages/home/home_page.dart';
+import 'package:josent/core/common/presentation/pages/home/home_page.dart';
 import 'package:flutter/material.dart';
 
 Widget HeaderWithImageWidget(
@@ -32,8 +32,8 @@ Widget HeaderWithImageWidget(
               Icon(rightIcon, color: Colors.white, size: 30,),
             ],
           ),
-          SizedBox(height: 10,),
-          Text(headerText, style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),),
+          const SizedBox(height: 10,),
+          Text(headerText, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),),
         ],
       ),
     );

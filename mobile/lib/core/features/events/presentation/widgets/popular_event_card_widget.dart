@@ -1,30 +1,22 @@
-import 'package:education_app_ui/core/models/event/event_model.dart';
+import 'package:josent/core/models/event/event_model.dart';
 import 'package:flutter/material.dart';
-import 'package:education_app_ui/core/utils/date_time_extract_formatter.dart';
+import 'package:josent/core/utils/date_time_extract_formatter.dart';
 
 class PopularEventCard extends StatefulWidget {
   final Event event;
-  bool ? isFavorite = false;
-  PopularEventCard({
+  final bool initiallyFavorite;
+  const PopularEventCard({
     super.key,
     required this.event,
+    this.initiallyFavorite = false,
   });
 
-  @override
-  void initState(){
-    isFavorite = false;
-  }
   @override
   State<PopularEventCard> createState() => _PopularEventCardState();
 }
 
 class _PopularEventCardState extends State<PopularEventCard> {
-  bool get isFavorite => isFavorite;
-  
-  get event => event;
- 
-
-  set isFavorite(bool isFavorite) {}
+  late bool _isFavorite = widget.initiallyFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +47,7 @@ class _PopularEventCardState extends State<PopularEventCard> {
               child: Container(
                 height: MediaQuery.of(context).size.height,
                 decoration: BoxDecoration(
-                  image: DecorationImage(
+                  image: const DecorationImage(
                     image: AssetImage("assets/images/eventtwo.jpg"),
                     fit: BoxFit.cover
                   ),
@@ -70,7 +62,7 @@ class _PopularEventCardState extends State<PopularEventCard> {
               child: GestureDetector(
                 onTap: (){
                   setState(() {
-                    widget.isFavorite = !widget.isFavorite!;
+                    _isFavorite = !_isFavorite;
                   });
                 },
                 child: Container(
@@ -78,12 +70,12 @@ class _PopularEventCardState extends State<PopularEventCard> {
                   width: 40,
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.8),
-                    borderRadius: BorderRadius.only(
+                    borderRadius: const BorderRadius.only(
                       topRight: Radius.circular(12),
                       bottomLeft: Radius.circular(12)
                     ),
                   ),
-                  child: Icon(widget.isFavorite! ? Icons.favorite_rounded:Icons.favorite_border, color: Colors.red,),
+                  child: Icon(_isFavorite ? Icons.favorite_rounded:Icons.favorite_border, color: Colors.red,),
                 ),
               ),
             ),
@@ -99,7 +91,7 @@ class _PopularEventCardState extends State<PopularEventCard> {
                   border: Border.all(
                      color: Colors.purple,
                   ),
-                  borderRadius: BorderRadius.only(
+                  borderRadius: const BorderRadius.only(
                     bottomRight: Radius.circular(12),
                     topLeft: Radius.circular(12)
                   )
@@ -108,7 +100,7 @@ class _PopularEventCardState extends State<PopularEventCard> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                  Text(DateTimeExtractor.getDate(widget.event.startDateAndTime), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),),
+                  Text(DateTimeExtractor.getDate(widget.event.startDateAndTime), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),),
                 ],),
               ),
             ),
@@ -120,7 +112,7 @@ class _PopularEventCardState extends State<PopularEventCard> {
                 height: 60,
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.7),
-                  borderRadius: BorderRadius.only(
+                  borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(12),
                     bottomRight: Radius.circular(12)
                   )
@@ -131,7 +123,7 @@ class _PopularEventCardState extends State<PopularEventCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(widget.event.title, 
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 16,
                         color: Colors.white, 
                         overflow: TextOverflow.ellipsis),),
@@ -140,9 +132,9 @@ class _PopularEventCardState extends State<PopularEventCard> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.location_pin, color: Colors.white,),
+                              const Icon(Icons.location_pin, color: Colors.white,),
                         
-                              Text(widget.event.location, style: TextStyle(
+                              Text(widget.event.location, style: const TextStyle(
                                 fontSize: 16,
                                 color: Colors.white, 
                                 overflow: TextOverflow.ellipsis),),
@@ -150,9 +142,9 @@ class _PopularEventCardState extends State<PopularEventCard> {
                           ),
                           Row(
                             children: [
-                              Icon(Icons.access_time_sharp, color: Colors.white,),
+                              const Icon(Icons.access_time_sharp, color: Colors.white,),
                               Text(DateTimeExtractor.getTime(widget.event.startDateAndTime), 
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 16,
                                   color: Colors.white, 
                                   overflow: TextOverflow.ellipsis),),

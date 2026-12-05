@@ -1,7 +1,6 @@
-import 'package:education_app_ui/core/common/bottomNavigationBar/bloc/navigation_bloc.dart';
-import 'package:education_app_ui/core/common/bottomNavigationBar/bloc/navigation_event.dart';
-import 'package:education_app_ui/core/theme/app_colors.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:josent/core/common/bottomNavigationBar/bloc/navigation_bloc.dart';
+import 'package:josent/core/common/bottomNavigationBar/bloc/navigation_event.dart';
+import 'package:josent/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
