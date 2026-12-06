@@ -86,7 +86,7 @@ services:
   mobile:
     profiles: [mobile]
     image: josent-mobile:dev
-    build: { context: ./mobile }
+    build: { context: ./mobile, target: apk }
     volumes:
       - ./mobile/build/docker:/out
 
