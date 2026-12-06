@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approval workflows",
+  "description": "Named workflow definitions and the triggers that pick one per request. Step semantics (approvers, rules, deadlines) are also checked by the workflow engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "definitions": {
+      "type": "object",
+      "maxProperties": 30,
+      "propertyNames": { "pattern": "^[a-z0-9_]{1,40}$" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["steps"],
+        "properties": {
+          "steps": { "type": "array", "maxItems": 20, "items": { "type": "object" } },
+          "holidays": { "type": "array", "items": { "type": "string", "format": "date" } }
+        }
+      }
+    },
+    "triggers": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["workflow"],
+        "properties": { "when": { "type": "object" }, "workflow": { "type": "string" } }
+      }
+    },
+    "default": { "type": "string" }
+  }
+}

@@ -1,0 +1,4 @@
+{ "definitions": {
+    "owner_only": { "steps": [ { "id": "owner", "name": "Owner approval", "approvers": { "roles": ["Administrator"] }, "rule": "any",
+                                 "deadline": { "hours": 48, "on_timeout": "remind" } } ] } },
+  "default": "owner_only" }

@@ -1,0 +1,9 @@
+extends:
+  - recommended
+rules:
+  operation-operationId: off   # clients are generated as types, not named functions
+  info-license: off            # private API
+  no-server-example.com: off   # the only server listed is the local Docker stack
+  operation-4xx-response: error
+# /healthz, /readyz, /metrics and /v1/version are public and have no client
+# error: those four exceptions are listed in .redocly.lint-ignore.yaml.

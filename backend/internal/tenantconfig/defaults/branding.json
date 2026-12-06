@@ -1,0 +1,2 @@
+{ "modules": { "halls": true, "public_events": false, "reports": true, "mobile_approvals": true },
+  "dashboard_widgets": ["pending_requests", "occupancy", "upcoming_events", "payments"] }

@@ -1,0 +1,11 @@
+{ "slots": [
+    { "id": "full_day", "label": "Journée", "start": "08:00", "end": "23:00" },
+    { "id": "morning", "label": "Matinée", "start": "08:00", "end": "13:00" },
+    { "id": "evening", "label": "Soirée", "start": "15:00", "end": "23:00" } ],
+  "hold": { "enabled": true, "hours": 48, "on_expiry": "release" },
+  "lead_time": { "min_hours": 72, "max_days": 365 },
+  "buffer_minutes": 120,
+  "capacity_mode": "hard",
+  "documents": { "person": ["national_id"], "association": ["association_statutes", "association_receipt"], "company": ["company_rccm", "company_niu"] },
+  "cancellation": [ { "until_days_before": 30, "keep_percent": 0 }, { "until_days_before": 0, "keep_percent": 50 } ],
+  "offline_bookings": { "allowed": true, "roles": ["Administrator"] } }

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Payment routing (JOSENT never holds third-party funds: ADR-0002)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "routing": { "enum": ["split", "own_merchant", "offline"], "description": "Which modes each aggregator supports is still to be confirmed with councils and aggregators" },
+    "aggregator": { "type": "string", "pattern": "^[a-z0-9_]{2,30}$" },
+    "methods": {
+      "type": "array", "uniqueItems": true, "minItems": 1,
+      "items": { "enum": ["mtn_momo", "orange_money", "card", "counter"] }
+    },
+    "payout_channels": {
+      "type": "array", "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["type", "label"],
+        "properties": {
+          "type": { "enum": ["momo_merchant", "orange_merchant", "bank_account", "treasury_account", "counter_only"] },
+          "label": { "type": "string", "minLength": 2, "maxLength": 80 },
+          "reference": { "type": "string", "maxLength": 80 }
+        }
+      }
+    },
+    "receipts": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "series": { "type": "string", "pattern": "^[A-Z0-9-]{1,20}#{3,8}$", "description": "e.g. DLA1-2027-#####" },
+        "mentions": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "josent_fee_payer": { "enum": ["payer", "owner", "split"] }
+  }
+}

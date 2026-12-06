@@ -1,0 +1,606 @@
+openapi: 3.1.0
+info:
+  title: JOSENT API
+  version: 0.1.0
+  summary: Events, halls, approvals and payments for Cameroon.
+  description: |
+    The contract between the Go backend and the Next.js and Flutter clients.
+    TypeScript types are generated from this file (web/src/lib/api-types.ts).
+
+    **Conventions**
+    - JSON everywhere; errors use RFC 9457 problem details (`application/problem+json`)
+      with a stable machine-readable `code`.
+    - Authentication: `Authorization: Bearer <access_token>` (15 min); renew with the refresh token (rotated on each use).
+    - Payments require an `Idempotency-Key` header: retrying with the same key never charges twice.
+    - Amounts are integers in FCFA (XAF has no minor unit).
+    - Rate-limited answers are `429` with a `Retry-After` header (seconds).
+servers:
+  - url: http://localhost:18080
+    description: Local Docker stack
+tags:
+  - { name: auth, description: "Phone + OTP sign-in, sessions and the current user" }
+  - { name: tenants, description: "Institutions, roles, members and delegations" }
+  - { name: config, description: "Versioned, schema-validated institution settings and workflow simulation" }
+  - { name: payments, description: "Payments through licensed aggregators; JOSENT never holds third-party funds" }
+  - { name: audit, description: "The append-only, hash-chained audit log" }
+  - { name: ops, description: "Health, readiness, version and metrics" }
+security:
+  - bearer: []
+
+paths:
+  /healthz:
+    get:
+      tags: [ops]
+      summary: Liveness
+      security: []
+      responses:
+        "200": { description: The process is up, content: { text/plain: { schema: { type: string } } } }
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness (database and Redis reachable)
+      security: []
+      responses:
+        "200": { description: Ready, content: { application/json: { schema: { $ref: "#/components/schemas/Ready" } } } }
+        "503": { description: A dependency is down, content: { application/json: { schema: { $ref: "#/components/schemas/Ready" } } } }
+  /metrics:
+    get:
+      tags: [ops]
+      summary: Prometheus metrics (restrict at the edge in production)
+      security: []
+      responses:
+        "200": { description: Metrics, content: { text/plain: { schema: { type: string } } } }
+  /v1/version:
+    get:
+      tags: [ops]
+      summary: Build version
+      security: []
+      responses:
+        "200":
+          description: Version
+          content: { application/json: { schema: { type: object, properties: { version: { type: string }, env: { type: string } }, required: [version, env] } } }
+
+  /v1/auth/otp/request:
+    post:
+      tags: [auth]
+      summary: Send a sign-in code by SMS
+      description: Same answer whether or not the phone has an account. Limits per phone and IP; 60 s between two codes.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              additionalProperties: false
+              properties:
+                phone: { type: string, examples: ["6 90 00 00 01", "+237690000001"] }
+                language: { type: string, enum: [fr, en] }
+      responses:
+        "202":
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [phone, expires_in, resend_after]
+                properties:
+                  phone: { type: string, description: E.164 }
+                  expires_in: { type: integer, description: seconds }
+                  resend_after: { type: integer, description: seconds }
+        "400": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /v1/auth/otp/verify:
+    post:
+      tags: [auth]
+      summary: Sign in with the code (creates the account on first sign-in)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              additionalProperties: false
+              properties:
+                phone: { type: string }
+                code: { type: string, pattern: "^[0-9]{6}$" }
+                device: { type: string, maxLength: 120, description: Shown in the user's list of sessions }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user, tokens]
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+                  tokens: { $ref: "#/components/schemas/Tokens" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /v1/auth/refresh:
+    post:
+      tags: [auth]
+      summary: Get new tokens (the refresh token is rotated; replaying an old one revokes the session)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [refresh_token], additionalProperties: false, properties: { refresh_token: { type: string } } }
+      responses:
+        "200":
+          description: New tokens
+          content: { application/json: { schema: { type: object, required: [tokens], properties: { tokens: { $ref: "#/components/schemas/Tokens" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/auth/logout:
+    post:
+      tags: [auth]
+      summary: Sign out this device
+      responses:
+        "204": { description: Signed out }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/me:
+    get:
+      tags: [auth]
+      summary: The signed-in user
+      responses:
+        "200": { description: User, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+    patch:
+      tags: [auth]
+      summary: Update name and language
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, language]
+              additionalProperties: false
+              properties: { name: { type: string, maxLength: 120 }, language: { type: string, enum: [fr, en] } }
+      responses:
+        "200": { description: User, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+
+  /v1/permissions:
+    get:
+      tags: [tenants]
+      summary: The fixed permission catalogue institutions build roles from
+      responses:
+        "200":
+          description: Permissions
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Permission" } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/tenants:
+    get:
+      tags: [tenants]
+      summary: My institutions (or all, for JOSENT Control with ?all=true)
+      parameters:
+        - { name: all, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Institutions
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/MyTenant" } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [tenants]
+      summary: Register an institution (JOSENT Control)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, name, owner_phone]
+              additionalProperties: false
+              properties:
+                type: { $ref: "#/components/schemas/TenantType" }
+                name: { type: string, minLength: 2, maxLength: 200 }
+                owner_phone: { type: string, description: Gets the Administrator role }
+      responses:
+        "201": { description: Created (status pending until verified), content: { application/json: { schema: { $ref: "#/components/schemas/Tenant" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}:
+    parameters: [{ $ref: "#/components/parameters/tid" }]
+    get:
+      tags: [tenants]
+      summary: One institution (404 if you are not a member)
+      responses:
+        "200": { description: Institution, content: { application/json: { schema: { $ref: "#/components/schemas/Tenant" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/status:
+    parameters: [{ $ref: "#/components/parameters/tid" }]
+    post:
+      tags: [tenants]
+      summary: Activate or suspend (JOSENT Control)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, reason]
+              properties: { status: { type: string, enum: [pending, active, suspended] }, reason: { type: string, minLength: 1 } }
+      responses:
+        "204": { description: Changed }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/roles:
+    parameters: [{ $ref: "#/components/parameters/tid" }]
+    get:
+      tags: [tenants]
+      summary: Roles of the institution
+      responses:
+        "200": { description: Roles, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Role" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/roles/{name}:
+    parameters:
+      - { $ref: "#/components/parameters/tid" }
+      - { name: name, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [tenants]
+      summary: Create or replace a role (needs roles.manage)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [permissions], properties: { permissions: { type: array, items: { type: string } } } }
+      responses:
+        "200": { description: Role, content: { application/json: { schema: { $ref: "#/components/schemas/Role" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/members:
+    parameters: [{ $ref: "#/components/parameters/tid" }]
+    get:
+      tags: [tenants]
+      summary: Members (needs members.manage)
+      responses:
+        "200": { description: Members, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Member" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [tenants]
+      summary: Give a person a role; with valid_to it is a delegation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, role]
+              properties:
+                phone: { type: string }
+                role: { type: string }
+                valid_to: { type: string, format: date-time }
+      responses:
+        "201": { description: Added, content: { application/json: { schema: { $ref: "#/components/schemas/Member" } } } }
+        "409": { $ref: "#/components/responses/Problem" }
+
+  /v1/config/schemas/{group}:
+    parameters: [{ $ref: "#/components/parameters/group" }]
+    get:
+      tags: [config]
+      summary: JSON Schema of a settings group (to build admin forms)
+      responses:
+        "200": { description: Schema, content: { application/schema+json: { schema: { type: object } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/config/{group}:
+    parameters:
+      - { $ref: "#/components/parameters/tid" }
+      - { $ref: "#/components/parameters/group" }
+      - { $ref: "#/components/parameters/hall" }
+    get:
+      tags: [config]
+      summary: Effective settings (platform defaults → institution → hall) and the versions used
+      responses:
+        "200":
+          description: Effective configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [group, scope, effective, versions]
+                properties:
+                  group: { type: string }
+                  scope: { type: string }
+                  effective: { type: object }
+                  versions: { type: object, additionalProperties: { type: integer } }
+        "401": { $ref: "#/components/responses/Problem" }
+    put:
+      tags: [config]
+      summary: Publish a new version (needs config.<group>.edit)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document]
+              properties: { document: { type: object }, comment: { type: string } }
+      responses:
+        "201": { description: Published, content: { application/json: { schema: { $ref: "#/components/schemas/ConfigVersion" } } } }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/config/{group}/versions:
+    parameters:
+      - { $ref: "#/components/parameters/tid" }
+      - { $ref: "#/components/parameters/group" }
+      - { $ref: "#/components/parameters/hall" }
+    get:
+      tags: [config]
+      summary: Version history, newest first
+      responses:
+        "200": { description: Versions, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ConfigVersion" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/config/{group}/versions/{v}/restore:
+    parameters:
+      - { $ref: "#/components/parameters/tid" }
+      - { $ref: "#/components/parameters/group" }
+      - { $ref: "#/components/parameters/hall" }
+      - { name: v, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [config]
+      summary: Publish a copy of an old version
+      responses:
+        "201": { description: Restored, content: { application/json: { schema: { $ref: "#/components/schemas/ConfigVersion" } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/tenants/{tid}/workflows/simulate:
+    parameters: [{ $ref: "#/components/parameters/tid" }, { $ref: "#/components/parameters/hall" }]
+    post:
+      tags: [config]
+      summary: Show which approval steps a sample request would go through
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                definition: { type: object, description: An unpublished workflow to test; omit to use the active configuration }
+                facts: { type: object, examples: [{ amount: 250000, guests: 300, end_time: "23:00", requester_type: association }] }
+      responses:
+        "200":
+          description: Simulation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  workflow: { type: string }
+                  steps: { type: array, items: { $ref: "#/components/schemas/SimulatedStep" } }
+        "422": { $ref: "#/components/responses/Problem" }
+
+  /v1/payments:
+    post:
+      tags: [payments]
+      summary: Start a payment (JOSENT never holds third-party funds)
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 200 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, amount, provider, method]
+              additionalProperties: false
+              properties:
+                purpose: { type: string, enum: [export, plan, deposit, balance, gift, quote] }
+                amount: { type: integer, minimum: 100, maximum: 5000000, description: FCFA }
+                provider: { type: string, examples: [sandbox] }
+                method: { type: string, enum: [mtn_momo, orange_money, card] }
+                payer_phone: { type: string, description: Defaults to the signed-in user's phone }
+                beneficiary_tenant_id: { type: string, format: uuid, description: Omit for JOSENT's own fees }
+                description: { type: string }
+      responses:
+        "201": { description: Payment (pending until the payer confirms), content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /v1/payments/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    get:
+      tags: [payments]
+      summary: One of my payments
+      responses:
+        "200": { description: Payment, content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/payments/{id}/refresh:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+    post:
+      tags: [payments]
+      summary: Check again with the provider ("check again" button)
+      responses:
+        "200": { description: Payment, content: { application/json: { schema: { $ref: "#/components/schemas/Payment" } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/webhooks/payments/{provider}:
+    parameters: [{ name: provider, in: path, required: true, schema: { type: string } }]
+    post:
+      tags: [payments]
+      summary: Provider callback (signature verified, deduplicated, status re-confirmed with the provider)
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: Received }
+        "401": { $ref: "#/components/responses/Problem" }
+
+  /v1/tenants/{tid}/audit:
+    parameters: [{ $ref: "#/components/parameters/tid" }, { $ref: "#/components/parameters/before" }, { $ref: "#/components/parameters/limit" }]
+    get:
+      tags: [audit]
+      summary: The institution's audit log (needs audit.view)
+      responses:
+        "200": { description: Entries, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AuditRecord" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/admin/audit:
+    parameters: [{ $ref: "#/components/parameters/before" }, { $ref: "#/components/parameters/limit" }]
+    get:
+      tags: [audit]
+      summary: Platform-wide audit log (JOSENT Control)
+      responses:
+        "200": { description: Entries, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AuditRecord" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+  /v1/admin/audit/verify:
+    get:
+      tags: [audit]
+      summary: Verify the hash chain (JOSENT Control)
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [intact, first_broken_seq, checked_at]
+                properties:
+                  intact: { type: boolean }
+                  first_broken_seq: { type: integer }
+                  checked_at: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Problem" }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    tid: { name: tid, in: path, required: true, schema: { type: string, format: uuid } }
+    group: { name: group, in: path, required: true, schema: { type: string, enum: [branding, booking, payment, workflow, notifications] } }
+    hall: { name: hall, in: query, description: Hall id for hall-level settings, schema: { type: string, format: uuid } }
+    before: { name: before, in: query, description: Return entries with seq below this, schema: { type: integer } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+  responses:
+    Problem:
+      description: Error (RFC 9457)
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+    RateLimited:
+      description: Too many attempts
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds to wait }
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string, description: "Stable: unauthorized, forbidden, not_found, invalid_request, invalid_phone, invalid_code, rate_limited, invalid_configuration, idempotency_key_reused, offline_only, internal ..." }
+        detail: { type: string }
+        request_id: { type: string }
+    Ready:
+      type: object
+      required: [status, checks, version]
+      properties:
+        status: { type: string }
+        version: { type: string }
+        checks: { type: object, additionalProperties: { type: string, enum: [ok, down] } }
+    User:
+      type: object
+      required: [id, phone, name, language, is_platform_admin, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        phone: { type: string }
+        name: { type: string }
+        language: { type: string, enum: [fr, en] }
+        is_platform_admin: { type: boolean }
+        created_at: { type: string, format: date-time }
+    Tokens:
+      type: object
+      required: [access_token, access_expires_at, refresh_token, refresh_expires_at, token_type]
+      properties:
+        access_token: { type: string }
+        access_expires_at: { type: string, format: date-time }
+        refresh_token: { type: string }
+        refresh_expires_at: { type: string, format: date-time }
+        token_type: { type: string, const: Bearer }
+    TenantType: { type: string, enum: [council, ministry, church, company, provider, individual_owner] }
+    Tenant:
+      type: object
+      required: [id, type, name, country, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/TenantType" }
+        name: { type: string }
+        country: { type: string }
+        status: { type: string, enum: [pending, active, suspended] }
+        created_at: { type: string, format: date-time }
+    MyTenant:
+      allOf:
+        - $ref: "#/components/schemas/Tenant"
+        - type: object
+          properties:
+            roles: { type: array, items: { type: string } }
+            permissions: { type: array, items: { type: string } }
+    Permission:
+      type: object
+      required: [key, description]
+      properties: { key: { type: string }, description: { type: string } }
+    Role:
+      type: object
+      required: [id, name, permissions]
+      properties: { id: { type: string }, name: { type: string }, permissions: { type: array, items: { type: string } } }
+    Member:
+      type: object
+      required: [user_id, phone, name, role, created_at]
+      properties:
+        user_id: { type: string }
+        phone: { type: string }
+        name: { type: string }
+        role: { type: string }
+        valid_to: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+    ConfigVersion:
+      type: object
+      required: [version, scope, document, comment, active, created_at]
+      properties:
+        version: { type: integer }
+        scope: { type: string }
+        document: { type: object }
+        author_id: { type: [string, "null"] }
+        comment: { type: string }
+        active: { type: boolean }
+        created_at: { type: string, format: date-time }
+    SimulatedStep:
+      type: object
+      properties:
+        step_id: { type: string }
+        name: { type: string }
+        stage: { type: integer }
+        runs: { type: boolean }
+        approvers: { type: object }
+        rule: { type: string }
+        due_at: { type: string, format: date-time }
+    Payment:
+      type: object
+      required: [id, purpose, amount, currency, provider, method, routing, status, expires_at, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        payer_user_id: { type: string, format: uuid }
+        beneficiary_tenant_id: { type: [string, "null"], format: uuid }
+        purpose: { type: string }
+        amount: { type: integer }
+        currency: { type: string, const: XAF }
+        provider: { type: string }
+        method: { type: string }
+        routing: { type: string, enum: [platform, split, own_merchant, offline] }
+        status: { type: string, enum: [created, pending, succeeded, failed, expired, refunded] }
+        provider_ref: { type: [string, "null"] }
+        failure_reason: { type: string }
+        instructions: { type: string, description: What the payer must do (e.g. confirm with their PIN) }
+        expires_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    AuditRecord:
+      type: object
+      required: [seq, action, subject_type, subject_id, data, created_at]
+      properties:
+        seq: { type: integer }
+        tenant_id: { type: [string, "null"] }
+        actor_user_id: { type: [string, "null"] }
+        action: { type: string }
+        subject_type: { type: string }
+        subject_id: { type: string }
+        data: { type: object }
+        created_at: { type: string, format: date-time }

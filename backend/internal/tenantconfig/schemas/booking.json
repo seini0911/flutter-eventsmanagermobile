@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Booking rules",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "time": {
+      "type": "string",
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "docs": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 20,
+      "items": {
+        "enum": [
+          "national_id",
+          "passport",
+          "association_statutes",
+          "association_receipt",
+          "company_rccm",
+          "company_niu",
+          "mandate_letter",
+          "insurance"
+        ]
+      }
+    }
+  },
+  "properties": {
+    "slots": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,40}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "start": {
+            "$ref": "#/$defs/time"
+          },
+          "end": {
+            "$ref": "#/$defs/time"
+          }
+        }
+      }
+    },
+    "hold": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+        },
+        "on_expiry": {
+          "enum": [
+            "release",
+            "extend_once",
+            "escalate"
+          ]
+        }
+      }
+    },
+    "lead_time": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_hours": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8760
+        },
+        "max_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 730
+        }
+      }
+    },
+    "buffer_minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "capacity_mode": {
+      "enum": [
+        "hard",
+        "warn"
+      ]
+    },
+    "blackout_dates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "date"
+      },
+      "maxItems": 366
+    },
+    "documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "person": {
+          "$ref": "#/$defs/docs"
+        },
+        "association": {
+          "$ref": "#/$defs/docs"
+        },
+        "company": {
+          "$ref": "#/$defs/docs"
+        }
+      }
+    },
+    "cancellation": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "until_days_before",
+          "keep_percent"
+        ],
+        "properties": {
+          "until_days_before": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keep_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "offline_bookings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
