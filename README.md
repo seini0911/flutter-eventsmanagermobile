@@ -1,0 +1,57 @@
+# JOSENT · Join, Share & Enjoy Events
+
+Event platform for Cameroon: invitation studio, guests and check-in, council and private halls
+with configurable approval chains, providers, Mobile Money payments (JOSENT never holds funds).
+The durable specification is in [`docs/spec`](docs/spec/README.md).
+
+| Folder | What | Run alone |
+|---|---|---|
+| [`backend/`](backend/README.md) | Go API + workers (one binary), PostgreSQL, Redis, River jobs | `go run ./cmd/josent api` |
+| [`web/`](web/README.md) | Next.js 16 (guest pages, Studio, back-offices) | `npm run dev` |
+| [`mobile/`](mobile/README.md) | Flutter app (Android first, then iOS) | `flutter run` |
+| [`api/`](api/openapi.yaml) | OpenAPI 3.1 contract | `npx @redocly/cli lint api/openapi.yaml` |
+| [`infra/`](infra/) | Postgres init, self-hosted CI runner | |
+
+## Run everything (Docker)
+
+Requires Docker Desktop only.
+
+```bash
+docker compose up -d --build        # postgres, redis, api, worker, web
+docker compose ps                   # all should be "healthy"
+```
+
+| Service | URL |
+|---|---|
+| Web | http://localhost:13000 |
+| API | http://localhost:18080 (`/healthz`, `/readyz`, `/metrics`, `/v1/...`) |
+| Sent SMS in dev (OTP codes) | http://localhost:18080/dev/outbox |
+| PostgreSQL / Redis | `localhost:55432` / `localhost:56379` |
+
+Ports are in JOSENT's own range so they don't clash with other local stacks; override them in `.env`
+(see `.env.example`). The phone `+237690000001` is a JOSENT Control admin in dev.
+
+Flutter checks and release APKs, in Docker (the SDK comes from Google's official archive):
+
+```bash
+docker compose --profile mobile run --rm mobile   # APKs land in mobile/build/docker/
+```
+
+End-to-end smoke test of the R0 exit criteria (stack running):
+
+```bash
+cd backend && go run ./cmd/smoke -api http://localhost:18080
+```
+
+## CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
+Go (gofmt, vet, golangci-lint, tests with the race detector against real Postgres and Redis,
+govulncheck), the OpenAPI contract (lint, generated types up to date), web (npm signatures and
+audit, typecheck, lint, build), Flutter (analyze, test), then the whole Docker stack with the smoke
+test. If GitHub-hosted runners are unavailable, see [`infra/ci-runner`](infra/ci-runner/README.md).
+
+## Local tools (without Docker)
+
+Go 1.27, Node 26, Flutter 3.35, golangci-lint 2.15. Backend tests need
+`TEST_DATABASE_ADMIN_URL` and `TEST_REDIS_URL` (see [`backend/README.md`](backend/README.md)).

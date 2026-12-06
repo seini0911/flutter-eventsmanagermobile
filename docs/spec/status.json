@@ -1,28 +1,118 @@
 {
   "version": "0.1",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "completionMeaning": "How much of the section is settled. The rest is open questions or detail still to write.",
   "documents": [
-    { "file": "README.md", "title": "Overview", "status": "draft", "completion": 90, "open": "Open questions to clarify with councils and aggregators" },
-    { "file": "01-product.md", "title": "Product", "status": "draft", "completion": 80, "open": "Acceptance criteria per screen; detailed rules for public events (R3)" },
-    { "file": "02-configuration.md", "title": "Configuration", "status": "draft", "completion": 75, "open": "Exact settings per council once their rules are known" },
-    { "file": "03-architecture.md", "title": "Architecture", "status": "draft", "completion": 80, "open": "Cloud provider and region choice; aggregator routing modes" },
-    { "file": "04-data-model.md", "title": "Data model", "status": "draft", "completion": 70, "open": "Full field lists, indexes and retention per table" },
-    { "file": "05-compliance.md", "title": "Compliance", "status": "draft", "completion": 50, "open": "Validation by a Cameroonian lawyer and accountant" },
-    { "file": "06-release-plan.md", "title": "Release plan", "status": "draft", "completion": 70, "open": "Team, budget and pilot council" }
+    {
+      "file": "README.md",
+      "title": "Overview",
+      "status": "draft",
+      "completion": 90,
+      "open": "Open questions to clarify with councils and aggregators"
+    },
+    {
+      "file": "01-product.md",
+      "title": "Product",
+      "status": "draft",
+      "completion": 80,
+      "open": "Acceptance criteria per screen; detailed rules for public events (R3)"
+    },
+    {
+      "file": "02-configuration.md",
+      "title": "Configuration",
+      "status": "draft",
+      "completion": 75,
+      "open": "Exact settings per council once their rules are known"
+    },
+    {
+      "file": "03-architecture.md",
+      "title": "Architecture",
+      "status": "draft",
+      "completion": 85,
+      "open": "Cloud provider and region; aggregator routing modes (pending councils)"
+    },
+    {
+      "file": "04-data-model.md",
+      "title": "Data model",
+      "status": "draft",
+      "completion": 70,
+      "open": "Full field lists, indexes and retention per table"
+    },
+    {
+      "file": "05-compliance.md",
+      "title": "Compliance",
+      "status": "draft",
+      "completion": 50,
+      "open": "Validation by a Cameroonian lawyer and accountant"
+    },
+    {
+      "file": "06-release-plan.md",
+      "title": "Release plan",
+      "status": "draft",
+      "completion": 70,
+      "open": "Team, budget and pilot council"
+    }
   ],
   "milestones": [
-    { "id": "UX", "title": "UI/UX flows & prototype", "status": "done", "detail": "41 screens, 8 flows, clickable prototype" },
-    { "id": "SPEC", "title": "Specification v0.1", "status": "done", "detail": "Product, configuration, architecture, data model, compliance, plan, 4 ADRs" },
-    { "id": "R0", "title": "R0 · Foundations", "status": "next", "detail": "Repo, CI/CD, identity, tenants, config service, workflow engine, payments sandbox, audit" },
-    { "id": "R1A", "title": "R1 · Track A: Studio & private events", "status": "planned", "detail": "Flows 1–4 + JOSENT Control core" },
-    { "id": "R1B", "title": "R1 · Track B: Council pilot", "status": "blocked", "detail": "Waiting for the pilot council's payment and approval rules" },
-    { "id": "R2", "title": "R2 · Marketplace growth", "status": "planned", "detail": "Providers, private halls, designer marketplace" },
-    { "id": "R3", "title": "R3 · Public events & scale", "status": "planned", "detail": "Ticketing, Ministry of Tourism, more countries" }
+    {
+      "id": "UX",
+      "title": "UI/UX flows & prototype",
+      "status": "done",
+      "detail": "41 screens, 8 flows, clickable prototype"
+    },
+    {
+      "id": "SPEC",
+      "title": "Specification v0.1",
+      "status": "done",
+      "detail": "Product, configuration, architecture, data model, compliance, plan, 4 ADRs"
+    },
+    {
+      "id": "R0",
+      "title": "R0 · Foundations",
+      "status": "active",
+      "detail": "Done and tested: monorepo, Docker for every app, CI (GitHub Actions, self-hosted fallback), phone OTP sign-in and sessions, tenants with row-level security, roles, versioned config, workflow engine, payments with a sandbox provider, FR/EN notifications (dev outbox), hash-chained audit log, web sign-in. Exit criteria pass in the smoke test. Left: real aggregator sandbox (needs CinetPay/Kpay accounts), real SMS/WhatsApp/push, staging and production (Terraform), backups with a restore test, dashboards (OpenTelemetry), Flutter design system."
+    },
+    {
+      "id": "R1A",
+      "title": "R1 · Track A: Studio & private events",
+      "status": "planned",
+      "detail": "Flows 1–4 + JOSENT Control core"
+    },
+    {
+      "id": "R1B",
+      "title": "R1 · Track B: Council pilot",
+      "status": "blocked",
+      "detail": "Waiting for the pilot council's payment and approval rules"
+    },
+    {
+      "id": "R2",
+      "title": "R2 · Marketplace growth",
+      "status": "planned",
+      "detail": "Providers, private halls, designer marketplace"
+    },
+    {
+      "id": "R3",
+      "title": "R3 · Public events & scale",
+      "status": "planned",
+      "detail": "Ticketing, Ministry of Tourism, more countries"
+    }
   ],
   "changelog": [
-    { "date": "2026-12-05", "text": "Spec v0.1 written: product, configuration, architecture, data model, compliance, release plan and 4 decisions (ADRs)." },
-    { "date": "2026-12-05", "text": "Data model diagram extended to all main entities, with relations in plain words." },
-    { "date": "2026-12-05", "text": "Interactive spec viewer added (architecture map with scenarios, data model explorer, stack, progress)." }
+    {
+      "date": "2026-12-05",
+      "text": "Spec v0.1 written: product, configuration, architecture, data model, compliance, release plan and 4 decisions (ADRs)."
+    },
+    {
+      "date": "2026-12-05",
+      "text": "Data model diagram extended to all main entities, with relations in plain words."
+    },
+    {
+      "date": "2026-12-05",
+      "text": "Interactive spec viewer added (architecture map with scenarios, data model explorer, stack, progress)."
+    },
+    {
+      "date": "2026-12-06",
+      "text": "R0 foundations built: Go API and workers, Next.js web, Flutter in Docker, CI. The smoke test passes all R0 exit criteria locally."
+    }
   ]
 }
