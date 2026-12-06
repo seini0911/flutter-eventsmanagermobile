@@ -1,0 +1,72 @@
+import "server-only";
+import type { components } from "./api-types";
+
+// Server-side client for the Go API. The browser never calls the API directly
+// and never sees a token: pages and server actions call it from the server.
+export type User = components["schemas"]["User"];
+export type Tokens = components["schemas"]["Tokens"];
+export type MyTenant = components["schemas"]["MyTenant"];
+export type Problem = components["schemas"]["Problem"];
+export type Ready = components["schemas"]["Ready"];
+
+const BASE = process.env.API_INTERNAL_URL ?? "http://localhost:18080";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public problem: Partial<Problem>,
+    public retryAfter?: number,
+  ) {
+    super(problem.detail ?? `API error ${status}`);
+  }
+  get code() {
+    return this.problem.code ?? "unknown";
+  }
+}
+
+type Options = { method?: string; body?: unknown; token?: string; headers?: Record<string, string>; timeoutMs?: number };
+
+export async function api<T>(path: string, opts: Options = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json", ...opts.headers };
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+  const res = await fetch(BASE + path, {
+    method: opts.method ?? "GET",
+    headers,
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    cache: "no-store",
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 10_000),
+  });
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const retry = Number(res.headers.get("Retry-After")) || undefined;
+    throw new ApiError(res.status, data as Partial<Problem>, retry);
+  }
+  return data as T;
+}
+
+/** French message for an API error code (the API's own messages are in English). */
+export function messageFor(err: unknown): string {
+  if (!(err instanceof ApiError)) return "Le service est momentanément indisponible. Réessayez dans un instant.";
+  switch (err.code) {
+    case "invalid_phone":
+      return "Numéro invalide. Exemple : 6 90 00 00 01.";
+    case "invalid_code":
+      return "Code incorrect ou expiré.";
+    case "rate_limited":
+      return err.retryAfter
+        ? `Trop de tentatives. Réessayez dans ${formatWait(err.retryAfter)}.`
+        : "Trop de tentatives. Réessayez plus tard.";
+    case "unauthorized":
+      return "Votre session a expiré. Reconnectez-vous.";
+    default:
+      return "Une erreur est survenue. Réessayez.";
+  }
+}
+
+function formatWait(s: number) {
+  if (s < 60) return `${s} s`;
+  const m = Math.ceil(s / 60);
+  return m < 60 ? `${m} min` : `${Math.ceil(m / 60)} h`;
+}

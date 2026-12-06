@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* JOSENT design tokens (from the approved Stitch design system). */
+@theme {
+  --color-primary: #6233bc;
+  --color-primary-container: #7b4fd6;
+  --color-primary-fixed: #eaddff;
+  --color-primary-fixed-dim: #d1bcff;
+  --color-gold: #ffad2e;
+  --color-gold-deep: #835400;
+  --color-gold-fixed: #ffddb5;
+  --color-success: #005f49;
+  --color-success-fixed: #76f9cf;
+  --color-danger: #ba1a1a;
+  --color-danger-fixed: #ffdad6;
+  --color-surface: #fbf8ff;
+  --color-surface-low: #f5f2fb;
+  --color-surface-container: #efecf5;
+  --color-surface-high: #eae7f0;
+  --color-ink: #1b1b21;
+  --color-ink-muted: #4a4453;
+  --color-outline: #cbc3d6;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(27 27 33 / 0.04), 0 8px 24px -12px rgb(98 51 188 / 0.18);
+
+  --animate-rise: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+html { color-scheme: light; }
+body { background: var(--color-surface); color: var(--color-ink); }
+
+/* Respect "reduce motion" (spec: 03-architecture, performance rules). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Reusable component classes (Tailwind v4: @utility so they can be composed). */
+@utility card {
+  @apply rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] ring-1 ring-black/5;
+}
+@utility btn {
+  @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold transition
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-primary text-white hover:bg-primary-container;
+}
+@utility btn-ghost {
+  @apply btn bg-transparent text-primary ring-1 ring-primary/30 hover:bg-primary-fixed/50;
+}
+@utility field {
+  @apply h-12 w-full rounded-xl border border-outline bg-white px-4 text-base text-ink outline-none transition
+    placeholder:text-ink-muted/60 focus:border-primary focus:ring-4 focus:ring-primary/15;
+}
+@utility pill {
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+}
