@@ -9,5 +9,8 @@ if [ ! -f .runner ]; then
     --url "https://github.com/${RUNNER_REPO:?set RUNNER_REPO}" --token "$RUNNER_TOKEN" \
     --name "${RUNNER_NAME:-josent-docker}" --labels "self-hosted,linux,josent" \
     --work "${RUNNER_WORKDIR:?set RUNNER_WORKDIR}"
+else
+  # Keep the saved registration's work folder in step with RUNNER_WORKDIR.
+  jq --arg w "${RUNNER_WORKDIR:?set RUNNER_WORKDIR}" '.workFolder = $w' .runner > .runner.new && mv .runner.new .runner
 fi
 exec ./run.sh

@@ -11,13 +11,15 @@ services:
     environment:
       RUNNER_REPO: seini0911/flutter-eventsmanagermobile
       RUNNER_TOKEN: ${RUNNER_TOKEN:-}
-      RUNNER_WORKDIR: /opt/josent-runner/work
+      RUNNER_WORKDIR: /var/lib/docker/volumes/josent-ci-runner_work/_data
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      # Same path inside and outside: bind mounts that jobs ask Docker for resolve correctly.
-      - /opt/josent-runner/work:/opt/josent-runner/work
+      # Work dir: a named volume (on Docker's large data disk, not the VM's small root),
+      # mounted at its own host path so bind mounts that jobs ask Docker for resolve correctly.
+      - work:/var/lib/docker/volumes/josent-ci-runner_work/_data
       - runner-home:/home/runner
       - toolcache:/opt/hostedtoolcache
 volumes:
+  work:
   runner-home:
   toolcache:
