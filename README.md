@@ -10,7 +10,8 @@ The durable specification is in [`docs/spec`](docs/spec/README.md).
 | [`web/`](web/README.md) | Next.js 16 (guest pages, Studio, back-offices) | `npm run dev` |
 | [`mobile/`](mobile/README.md) | Flutter app (Android first, then iOS) | `flutter run` |
 | [`api/`](api/openapi.yaml) | OpenAPI 3.1 contract | `npx @redocly/cli lint api/openapi.yaml` |
-| [`infra/`](infra/) | Postgres init, self-hosted CI runner | |
+| [`infra/`](infra/) | Postgres init, backups, dashboards, self-hosted CI runner | |
+| [`design/`](design/tokens.json) | Design tokens shared by web and mobile | `node design/generate.mjs` |
 
 ## Run everything (Docker)
 
@@ -43,6 +44,15 @@ End-to-end smoke test of the R0 exit criteria (stack running):
 ```bash
 cd backend && go run ./cmd/smoke -api http://localhost:18080
 ```
+
+## Design system
+
+Colours, radii, spacing and motion live once in [`design/tokens.json`](design/tokens.json);
+`node design/generate.mjs` writes the web's Tailwind theme (`web/src/app/tokens.css`) and Flutter's
+`mobile/lib/design/tokens.g.dart` (CI fails if they are stale). Flutter's theme, motion (honours
+"reduce motion") and components are in `mobile/lib/design/`; see them all with
+`flutter run --dart-define=GALLERY=true`. Fonts (Inter, Plus Jakarta Sans) are bundled as Latin
+subsets, so nothing is downloaded at runtime.
 
 ## Dashboards
 

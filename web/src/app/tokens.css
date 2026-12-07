@@ -1,0 +1,56 @@
+/* GENERATED from design/tokens.json by design/generate.mjs. Do not edit. */
+@theme {
+  --color-primary: #6233bc;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #7b4fd6;
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #eaddff;
+  --color-primary-fixed-dim: #d1bcff;
+  --color-gold: #ffad2e;
+  --color-on-gold: #1b1b21;
+  --color-gold-deep: #835400;
+  --color-gold-fixed: #ffddb5;
+  --color-success: #005f49;
+  --color-success-fixed: #76f9cf;
+  --color-danger: #ba1a1a;
+  --color-danger-fixed: #ffdad6;
+  --color-surface: #fbf8ff;
+  --color-surface-low: #f5f2fb;
+  --color-surface-container: #efecf5;
+  --color-surface-high: #eae7f0;
+  --color-card: #ffffff;
+  --color-ink: #1b1b21;
+  --color-ink-muted: #4a4453;
+  --color-outline: #cbc3d6;
+  --radius-card: 1.25rem;
+  --ease-josent: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+}
+
+/* Dark palette, opt-in per page with data-theme="dark" until every web page is reviewed in dark. */
+[data-theme="dark"] {
+  --color-primary: #d1bcff;
+  --color-on-primary: #370094;
+  --color-primary-container: #5a2bb3;
+  --color-on-primary-container: #eaddff;
+  --color-primary-fixed: #eaddff;
+  --color-primary-fixed-dim: #d1bcff;
+  --color-gold: #ffb95c;
+  --color-on-gold: #2a1700;
+  --color-gold-deep: #ffddb5;
+  --color-gold-fixed: #633f00;
+  --color-success: #56dcb4;
+  --color-success-fixed: #00513e;
+  --color-danger: #ffb4ab;
+  --color-danger-fixed: #93000a;
+  --color-surface: #131318;
+  --color-surface-low: #1b1b21;
+  --color-surface-container: #1f1f25;
+  --color-surface-high: #2a292f;
+  --color-card: #1f1f25;
+  --color-ink: #e4e1e9;
+  --color-ink-muted: #cbc3d6;
+  --color-outline: #494551;
+}

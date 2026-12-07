@@ -16,7 +16,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(const JosentApp());
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('JOSENT'), findsWidgets);

@@ -67,7 +67,7 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
   contract:
-    name: API contract (OpenAPI)
+    name: Contract and generated code (OpenAPI, design tokens)
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 10
     steps:
@@ -80,6 +80,10 @@ jobs:
       - name: Lint the contract
         working-directory: api
         run: npx -y @redocly/cli@2.87.0 lint openapi.yaml
+      - name: Generated design tokens are up to date (web CSS and Flutter)
+        run: |
+          node design/generate.mjs
+          git diff --exit-code -- web/src/app/tokens.css mobile/lib/design/tokens.g.dart || { echo "Run 'node design/generate.mjs' and commit."; exit 1; }
       - name: Generated web types are up to date
         working-directory: web
         run: |

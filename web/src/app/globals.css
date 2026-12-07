@@ -1,33 +1,14 @@
 @import "tailwindcss";
+@import "./tokens.css"; /* shared design tokens: colours, radius, motion */
 
-/* JOSENT design tokens (from the approved Stitch design system). */
+/* Web-only theme values; shared tokens come from tokens.css (design/tokens.json). */
 @theme {
-  --color-primary: #6233bc;
-  --color-primary-container: #7b4fd6;
-  --color-primary-fixed: #eaddff;
-  --color-primary-fixed-dim: #d1bcff;
-  --color-gold: #ffad2e;
-  --color-gold-deep: #835400;
-  --color-gold-fixed: #ffddb5;
-  --color-success: #005f49;
-  --color-success-fixed: #76f9cf;
-  --color-danger: #ba1a1a;
-  --color-danger-fixed: #ffdad6;
-  --color-surface: #fbf8ff;
-  --color-surface-low: #f5f2fb;
-  --color-surface-container: #efecf5;
-  --color-surface-high: #eae7f0;
-  --color-ink: #1b1b21;
-  --color-ink-muted: #4a4453;
-  --color-outline: #cbc3d6;
-
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
 
-  --radius-card: 1.25rem;
   --shadow-card: 0 1px 2px rgb(27 27 33 / 0.04), 0 8px 24px -12px rgb(98 51 188 / 0.18);
 
-  --animate-rise: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-rise: rise var(--duration-slow) var(--ease-josent) both;
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
