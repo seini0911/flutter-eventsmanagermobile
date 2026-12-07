@@ -1,4 +1,5 @@
 import "server-only";
+import { headers as requestHeaders } from "next/headers";
 import type { components } from "./api-types";
 
 // Server-side client for the Go API. The browser never calls the API directly
@@ -30,6 +31,8 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json", ...opts.headers };
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+  const forwarded = await visitorAddress();
+  if (forwarded) headers["X-Forwarded-For"] = forwarded;
   const res = await fetch(BASE + path, {
     method: opts.method ?? "GET",
     headers,
@@ -44,6 +47,16 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
     throw new ApiError(res.status, data as Partial<Problem>, retry);
   }
   return data as T;
+}
+
+/**
+ * The visitor's address as the reverse proxy reported it. The API rate-limits
+ * sign-in per client IP: without this, every web visitor would share the web
+ * server's address. (The API trusts the header only outside dev, behind the proxy.)
+ */
+async function visitorAddress(): Promise<string | undefined> {
+  // Only called during a request (pages, server actions, route handlers).
+  return (await requestHeaders()).get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
 }
 
 /** French message for an API error code (the API's own messages are in English). */
