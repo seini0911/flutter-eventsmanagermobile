@@ -125,13 +125,30 @@ func (a *App) Router() http.Handler {
 		httpx.WriteError(w, r, httpx.E(http.StatusMethodNotAllowed, "method_not_allowed", "Method not allowed."))
 	})
 
+	return withRoutePattern(r, func(h http.Handler, routeOf func(*http.Request) string) http.Handler {
+		return httpx.Base(h, !a.Cfg.IsDev(), a.Metrics.ObserveHTTP, routeOf)
+	})
+}
+
+// withRoutePattern lets middleware outside the chi router read the matched
+// route pattern (metrics labels, logs). chi records the pattern in its route
+// context, which it creates inside its own ServeHTTP unless the request already
+// carries one: so one is created here, before wrap's middleware runs.
+func withRoutePattern(router http.Handler, wrap func(http.Handler, func(*http.Request) string) http.Handler) http.Handler {
 	routeOf := func(req *http.Request) string {
 		if rc := chi.RouteContext(req.Context()); rc != nil && rc.RoutePattern() != "" {
-			return strings.TrimSuffix(rc.RoutePattern(), "/")
+			if p := strings.TrimSuffix(rc.RoutePattern(), "/"); p != "" {
+				return p
+			}
+			return "/"
 		}
 		return "unmatched"
 	}
-	return httpx.Base(r, !a.Cfg.IsDev(), a.Metrics.ObserveHTTP, routeOf)
+	h := wrap(router, routeOf)
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		ctx := context.WithValue(req.Context(), chi.RouteCtxKey, chi.NewRouteContext())
+		h.ServeHTTP(w, req.WithContext(ctx))
+	})
 }
 
 func (a *App) ready(w http.ResponseWriter, r *http.Request) error {

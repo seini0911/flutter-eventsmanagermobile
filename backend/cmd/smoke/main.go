@@ -157,7 +157,7 @@ func main() {
 		return "token refused after sign-out"
 	})
 
-	check("Metrics are exposed", func() string {
+	check("Metrics are exposed, per route", func() string {
 		resp, err := client.Get(*api + "/metrics")
 		if err != nil {
 			panic(err)
@@ -167,7 +167,11 @@ func main() {
 		if !bytes.Contains(b, []byte("http_requests_total")) || !bytes.Contains(b, []byte("sign_ins_total")) {
 			panic("expected http_requests_total and sign_ins_total in /metrics")
 		}
-		return fmt.Sprintf("%d lines", bytes.Count(b, []byte("\n")))
+		// Dashboards break traffic down by route pattern, never by raw path.
+		if !bytes.Contains(b, []byte(`route="/v1/payments/{id}"`)) {
+			panic(`expected the route label "/v1/payments/{id}" in /metrics`)
+		}
+		return fmt.Sprintf("%d lines, labelled by route pattern", bytes.Count(b, []byte("\n")))
 	})
 
 	fmt.Printf("\n✓ All %d checks passed.\n", step)
