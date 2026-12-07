@@ -78,7 +78,10 @@ func create(adminURL string) (*pgxpool.Pool, error) {
 	dbName = name
 
 	// The role may already exist (shared server); creating it is idempotent here.
+	// Test packages run in parallel processes: the advisory lock serialises the
+	// check-then-create, or two first runs on a fresh server collide.
 	if _, err := admin.Exec(ctx, fmt.Sprintf(`DO $$ BEGIN
+		PERFORM pg_advisory_xact_lock(hashtext('josent-testdb-role'));
 		IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '%[1]s') THEN
 			CREATE ROLE %[1]s LOGIN PASSWORD '%[1]s' NOSUPERUSER NOBYPASSRLS;
 		END IF; END $$`, appRole)); err != nil {
