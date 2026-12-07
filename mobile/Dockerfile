@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # JOSENT mobile toolchain, built only from official sources:
 #   Flutter release archive (Google, SHA-256 checked) + Android command-line tools (Google, SHA-1 checked).
 # A phone app cannot run in Docker; this image analyses, tests and builds the APK

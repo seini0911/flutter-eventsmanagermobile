@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import "./globals.css";
 
-// Fonts are subset and self-hosted by next/font (no third-party request at runtime).
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["600", "700", "800"], display: "swap" });
+// The same variable fonts as the app (OFL, from google/fonts), Latin subset as woff2:
+// no third-party request at runtime and no network needed to build.
+const inter = localFont({ src: "./fonts/Inter.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
+const jakarta = localFont({
+  src: "./fonts/PlusJakartaSans.woff2",
+  variable: "--font-jakarta",
+  weight: "200 800",
+  display: "swap",
+  preload: false, // headings only; the body font is the one worth preloading on 2G/3G
+});
 
 export const metadata: Metadata = {
   title: { default: "JOSENT · Join, Share & Enjoy Events", template: "%s · JOSENT" },

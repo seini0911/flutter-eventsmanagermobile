@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # JOSENT backend: one static binary (api | worker | migrate) on a minimal,
 # non-root image with no shell. Build: docker build -t josent-backend .
 

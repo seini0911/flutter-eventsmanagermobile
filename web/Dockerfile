@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # JOSENT web (Next.js standalone server). Build: docker build -t josent-web .
 ARG NODE_IMAGE=node:26-alpine
 
