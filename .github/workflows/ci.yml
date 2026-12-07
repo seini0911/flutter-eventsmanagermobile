@@ -75,7 +75,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          # GitHub's cache service only on GitHub-hosted runners; the self-hosted
+          # runner keeps its own npm cache on disk (infra/ci-runner/compose.yaml).
+          cache: ${{ vars.CI_RUNS_ON == '' && 'npm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - name: Lint the contract
         working-directory: api
@@ -103,7 +106,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          # GitHub's cache service only on GitHub-hosted runners; the self-hosted
+          # runner keeps its own npm cache on disk (infra/ci-runner/compose.yaml).
+          cache: ${{ vars.CI_RUNS_ON == '' && 'npm' || '' }}
+          package-manager-cache: false
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
       - name: Registry signatures
