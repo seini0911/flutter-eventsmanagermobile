@@ -19,9 +19,14 @@ services:
       - work:/var/lib/docker/volumes/josent-ci-runner_work/_data
       - runner-home:/home/runner
       - toolcache:/opt/hostedtoolcache
-      - npm-cache:/root/.npm          # persistent npm cache (no GitHub cache download)
+      # Persistent package and build caches: GitHub's cache service is not used here.
+      - npm-cache:/root/.npm
+      - go-mod:/root/go/pkg/mod
+      - go-build:/root/.cache/go-build
 volumes:
   work:
   runner-home:
   toolcache:
   npm-cache:
+  go-mod:
+  go-build:
