@@ -76,13 +76,29 @@ The restore test checks the checksum, that every table and its row-level securit
 that the audit log's hash chain is intact. CI runs both on every push. Production will rely on the
 managed database's daily backups and point-in-time recovery, with this restore test run monthly.
 
+## Deploying (staging, any provider)
+
+[`infra/deploy`](infra/deploy/README.md) runs JOSENT on one Linux server with Docker: Caddy with
+automatic HTTPS in front of the web and the API, scheduled backups that each pass a restore test,
+and optional dashboards. No cloud provider has to be chosen first.
+
+Until the providers are contracted, the API runs on stand-ins, chosen in its settings:
+
+| Setting | Stand-in | In development | On a staging server |
+|---|---|---|---|
+| `MESSAGING_PROVIDER=outbox` | SMS/WhatsApp messages kept in Redis | `GET /dev/outbox` | `docker compose exec api /josent outbox +2376…` |
+| `PAYMENT_PROVIDERS=sandbox` | simulated MoMo/Orange Money, signed webhooks | `POST /dev/sandbox/payments/{ref}/approve` | `docker compose exec api /josent sandbox-pay SBX-… approve` |
+
+`APP_ENV=prod` refuses to start with a stand-in. The Kpay and SMS/WhatsApp adapters will plug in
+behind the same interfaces (`payments.Provider`, `notifications.Sender`).
+
 ## CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
 Go (gofmt, vet, golangci-lint, tests with the race detector against real Postgres and Redis,
 govulncheck), the OpenAPI contract (lint, generated types up to date), web (npm signatures and
-audit, typecheck, lint, build), Flutter (analyze, test), then the whole Docker stack with the smoke
-test and a backup/restore test. If GitHub-hosted runners are unavailable, see [`infra/ci-runner`](infra/ci-runner/README.md).
+audit, typecheck, lint, build), Flutter (analyze, test), the deployment files (Compose and
+Caddyfile), then the whole Docker stack with the smoke test and a backup/restore test. If GitHub-hosted runners are unavailable, see [`infra/ci-runner`](infra/ci-runner/README.md).
 
 ## Local tools (without Docker)
 

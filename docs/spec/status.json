@@ -70,7 +70,7 @@
       "id": "R0",
       "title": "R0 · Foundations",
       "status": "active",
-      "detail": "Done and tested: monorepo, Docker for every app, CI green on every push (self-hosted runner while the GitHub account is locked for billing), phone OTP sign-in and sessions, tenants with row-level security, roles, versioned config, workflow engine, payments with a sandbox provider, FR/EN notifications (dev outbox), hash-chained audit log, web sign-in, backups with an automated restore test, metrics dashboards (Prometheus + Grafana), design system shared by web and Flutter (tokens, theme, motion, components). Exit criteria pass in CI. Left: real aggregator sandbox (needs CinetPay/Kpay accounts), real SMS/WhatsApp/push (needs provider accounts), staging and production with Terraform (needs the cloud choice), OpenTelemetry traces."
+      "detail": "Done and tested: monorepo, Docker for every app, CI green on every push (self-hosted runner while the GitHub account is locked for billing), phone OTP sign-in and sessions, tenants with row-level security, roles, versioned config, workflow engine, payments with a sandbox provider, FR/EN notifications (outbox), hash-chained audit log, web sign-in, backups with an automated restore test, metrics dashboards (Prometheus + Grafana), design system shared by web and Flutter (tokens, theme, motion, components), provider-neutral server deployment (Caddy HTTPS; staging runs on the stand-in providers, production refuses them). Exit criteria pass in CI. Left: real Kpay/CinetPay, SMS/WhatsApp and push adapters (accounts to come), Terraform once the cloud is chosen, OpenTelemetry traces."
     },
     {
       "id": "R1A",
@@ -125,6 +125,10 @@
     {
       "date": "2026-12-07",
       "text": "Design system: one token file generates the web theme and Flutter tokens; Flutter theme (light/dark), motion that respects \"reduce motion\", components and a gallery; WCAG AA contrast tested; fonts bundled as Latin subsets."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "Server deployment for any provider (infra/deploy): Caddy with automatic HTTPS, scheduled backups with health status, operator commands for the stand-in providers; production refuses stand-ins. Fixed: per-route metrics labels, visitor IP forwarded from web to API, redirects behind the proxy."
     }
   ]
 }

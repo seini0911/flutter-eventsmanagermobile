@@ -96,6 +96,15 @@ jobs:
           npm ci --no-audit --no-fund
           npm run gen:api
           git diff --exit-code -- src/lib/api-types.ts || { echo "Run 'npm run gen:api' in web/ and commit."; exit 1; }
+      - name: Deployment files are valid (infra/deploy compose and Caddyfile)
+        working-directory: infra/deploy
+        run: |
+          env_file="$RUNNER_TEMP/deploy.env"
+          { sed -n 's/^\([A-Z_]*\)=$/\1/p' .env.example | while read -r k; do echo "$k=$(openssl rand -hex 32)"; done
+            grep -E '^[A-Z_]+=.+' .env.example; } > "$env_file"
+          docker compose --env-file "$env_file" --profile obs config -q
+          docker run --rm -e WEB_DOMAIN=example.cm -e API_DOMAIN=api.example.cm -e ACME_EMAIL=ops@example.cm \
+            -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
   web:
     name: Web (Next.js)

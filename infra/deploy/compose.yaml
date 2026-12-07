@@ -1,0 +1,179 @@
+# JOSENT on one Linux server, any provider (VPS or a machine in a local data centre).
+# Only Caddy is reachable from outside (HTTP 80, HTTPS 443, certificates from Let's Encrypt).
+#
+#   cp .env.example .env    # fill it in, then:
+#   docker compose up -d --build --wait
+#
+# See README.md. Staging may run on the stand-in providers; production refuses them.
+name: josent-deploy
+
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:?APP_ENV}
+  DATABASE_URL: postgres://josent_app:${APP_DB_PASSWORD:?APP_DB_PASSWORD}@postgres:5432/josent?sslmode=disable
+  REDIS_URL: redis://redis:6379/0
+  PUBLIC_BASE_URL: https://${API_DOMAIN:?API_DOMAIN}
+  CORS_ORIGINS: https://${WEB_DOMAIN:?WEB_DOMAIN}
+  TOKEN_SECRET: ${TOKEN_SECRET:?TOKEN_SECRET}
+  OTP_SECRET: ${OTP_SECRET:?OTP_SECRET}
+  SANDBOX_WEBHOOK_SECRET: ${SANDBOX_WEBHOOK_SECRET:?SANDBOX_WEBHOOK_SECRET}
+  PLATFORM_ADMIN_PHONES: ${PLATFORM_ADMIN_PHONES:-}
+  MESSAGING_PROVIDER: ${MESSAGING_PROVIDER:-outbox}
+  PAYMENT_PROVIDERS: ${PAYMENT_PROVIDERS:-sandbox}
+
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"   # HTTP/3
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL}
+    networks:
+      default:
+        # Containers reach the public API name through Caddy directly (the
+        # sandbox's webhooks; no hairpin through the server's public IP).
+        aliases: ["${API_DOMAIN}"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d josent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    shm_size: 256mb
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    # Redis holds OTPs, rate limits and sessions' short-lived state; nothing to persist.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    image: josent-backend:${IMAGE_TAG:-latest}
+    build: { context: ../../backend, target: runtime }
+    command: ["api"]
+    environment:
+      <<: *backend-env
+      MIGRATE_ON_START: "true"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/josent", "healthcheck", "http://localhost:8080/readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  worker:
+    image: josent-backend:${IMAGE_TAG:-latest}
+    command: ["worker"]
+    environment:
+      <<: *backend-env
+      MIGRATE_ON_START: "false"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/josent", "healthcheck", "http://localhost:8081/"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  web:
+    image: josent-web:${IMAGE_TAG:-latest}
+    build: { context: ../../web }
+    environment:
+      API_INTERNAL_URL: http://api:8080   # HTTPS-only cookies: no COOKIE_INSECURE here
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  # A backup every BACKUP_INTERVAL seconds (default daily), checked on every run.
+  # Copy /backups off the server too (see README.md): one disk is not a backup.
+  backup:
+    image: postgres:18-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: josent
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      INTERVAL: ${BACKUP_INTERVAL:-86400}
+    volumes:
+      - ../backup:/scripts:ro
+      - ${BACKUP_HOST_DIR:-backups}:/backups
+    entrypoint: ["sh", "/scripts/loop.sh"]
+    # Unhealthy in `docker compose ps` when no backup passed its restore test
+    # within two intervals.
+    healthcheck:
+      test: ["CMD", "sh", "/scripts/healthy.sh"]
+      interval: 60s
+      start_period: 10m
+      start_interval: 5s
+    depends_on:
+      api: { condition: service_healthy }   # migrations applied: never dump a half-built schema
+    restart: unless-stopped
+
+  # Dashboards (optional): docker compose --profile obs up -d, then an SSH tunnel:
+  #   ssh -L 3000:127.0.0.1:3000 server   →  http://localhost:3000
+  prometheus:
+    profiles: [obs]
+    image: prom/prometheus:v3.16.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d"]
+    volumes:
+      - ../observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    profiles: [obs]
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/josent-overview.json
+    volumes:
+      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    # Refuse Grafana's default admin password.
+    entrypoint: ["sh", "-c", "[ -n \"$$GF_SECURITY_ADMIN_PASSWORD\" ] || { echo 'set GRAFANA_ADMIN_PASSWORD in .env' >&2; exit 1; }; exec /run.sh"]
+    ports: ["127.0.0.1:3000:3000"]   # loopback only: reach it through SSH
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  backups:
+  caddydata:
+  caddyconfig:
+  promdata:
+  grafanadata:

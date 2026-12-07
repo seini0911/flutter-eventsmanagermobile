@@ -13,8 +13,8 @@
 | Web | **Next.js** (TypeScript) | Guest pages (server-rendered and light), web Studio, institution back-office, JOSENT Control ([ADR-0004](adr/0004-web-and-mobile.md)) |
 | Mobile | **Flutter** with BLoC (keeps the current app) | Organisers, owners, providers, approvers, scanner. Android first, then iOS |
 | API contract | REST + JSON, described in **OpenAPI** | Clients for TypeScript and Dart are generated from it |
-| Infra | Docker for every app (Compose locally), Terraform, GitHub Actions CI (self-hosted runner as fallback) | Reproducible environments: dev, staging, prod |
-| Hosting | A cloud region in Africa (e.g. Cape Town or Johannesburg), CDN with African points of presence | Latency, and data protection rules ([Compliance](05-compliance.md)) |
+| Infra | Docker for every app (Compose locally and on servers), Caddy for HTTPS, GitHub Actions CI (self-hosted runner as fallback); Terraform once the cloud is chosen | Reproducible environments: dev, staging, prod |
+| Hosting | Provider-neutral until chosen: one Linux server with Docker (`infra/deploy`). Target: a cloud region in Africa (e.g. Cape Town or Johannesburg), CDN with African points of presence | Latency, and data protection rules ([Compliance](05-compliance.md)) |
 
 ## System view
 
@@ -52,7 +52,7 @@ Each module has its own package and tables, and talks to others only through the
 /web       Next.js
 /mobile    Flutter
 /api       OpenAPI contract (web types are generated from it)
-/infra     Postgres init, CI runner; Terraform later
+/infra     Postgres init, server deployment, backups, dashboards, CI runner; Terraform later
 compose.yaml   the whole stack locally: docker compose up -d --build
 ```
 

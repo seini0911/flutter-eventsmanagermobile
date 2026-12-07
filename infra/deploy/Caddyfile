@@ -1,0 +1,33 @@
+# Reverse proxy and TLS for JOSENT. Certificates come from Let's Encrypt for
+# WEB_DOMAIN and API_DOMAIN (both must point to this server, ports 80 and 443 open).
+# For a local test, *.localhost names get certificates from Caddy's own CA.
+#
+# Client IPs: no trusted_proxies, so Caddy replaces any X-Forwarded-For a client
+# sends with the address it actually sees. The API and the web rely on that for
+# per-IP rate limits. If a CDN is put in front, list its ranges in trusted_proxies.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$WEB_DOMAIN} {
+	import common
+	reverse_proxy web:3000
+}
+
+{$API_DOMAIN} {
+	import common
+	# Metrics are on the API's internal listener (:8081), which is not proxied.
+	reverse_proxy api:8080
+}
