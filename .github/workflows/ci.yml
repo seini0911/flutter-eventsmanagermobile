@@ -122,6 +122,8 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+      - name: Trust the Flutter SDK checkout (its files belong to another user on the self-hosted runner)
+        run: git config --global --add safe.directory "$FLUTTER_ROOT"
       - run: flutter pub get --enforce-lockfile
       - name: Analyze (errors and warnings fail the build)
         run: flutter analyze --no-fatal-infos
