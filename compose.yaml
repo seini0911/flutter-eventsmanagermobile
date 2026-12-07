@@ -81,6 +81,26 @@ services:
       api: { condition: service_healthy }
     restart: unless-stopped
 
+  # Backups: docker compose --profile ops run --rm backup
+  #          docker compose --profile ops run --rm backup /scripts/restore-test.sh
+  backup:
+    profiles: [ops]
+    image: postgres:18-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres          # must bypass RLS to dump FORCE-RLS tables
+      PGPASSWORD: postgres
+      PGDATABASE: josent
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: "14"
+    volumes:
+      - ./infra/backup:/scripts:ro
+      - backups:/backups
+    entrypoint: ["sh"]
+    command: ["/scripts/backup.sh"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
   # Flutter: analysis, tests and the Android APK in a container (a phone app
   # cannot run inside Docker; this gives every machine and CI the same SDK).
   mobile:
@@ -92,3 +112,4 @@ services:
 
 volumes:
   pgdata:
+  backups:

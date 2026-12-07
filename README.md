@@ -43,13 +43,24 @@ End-to-end smoke test of the R0 exit criteria (stack running):
 cd backend && go run ./cmd/smoke -api http://localhost:18080
 ```
 
+## Backups
+
+```bash
+docker compose --profile ops run --rm backup                           # pg_dump + SHA-256, 14-day retention
+docker compose --profile ops run --rm backup /scripts/restore-test.sh  # restore the latest into a scratch DB and verify it
+```
+
+The restore test checks the checksum, that every table and its row-level security came back, and
+that the audit log's hash chain is intact. CI runs both on every push. Production will rely on the
+managed database's daily backups and point-in-time recovery, with this restore test run monthly.
+
 ## CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request:
 Go (gofmt, vet, golangci-lint, tests with the race detector against real Postgres and Redis,
 govulncheck), the OpenAPI contract (lint, generated types up to date), web (npm signatures and
 audit, typecheck, lint, build), Flutter (analyze, test), then the whole Docker stack with the smoke
-test. If GitHub-hosted runners are unavailable, see [`infra/ci-runner`](infra/ci-runner/README.md).
+test and a backup/restore test. If GitHub-hosted runners are unavailable, see [`infra/ci-runner`](infra/ci-runner/README.md).
 
 ## Local tools (without Docker)
 

@@ -153,6 +153,10 @@ jobs:
       - name: Smoke test (R0 exit criteria)
         working-directory: backend
         run: go run ./cmd/smoke -api http://127.0.0.1:28080
+      - name: Backup, then prove it restores (checksum, schema, RLS, audit chain)
+        run: |
+          docker compose --profile ops run --rm backup
+          docker compose --profile ops run --rm backup /scripts/restore-test.sh
       - name: Web answers through the stack
         run: |
           curl -fsS http://127.0.0.1:23000/api/health
