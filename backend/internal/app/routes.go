@@ -330,6 +330,9 @@ func (a *App) devRoutes(r chi.Router) {
 		}
 		return httpx.JSON(w, http.StatusOK, msgs)
 	}))
+	if a.Sandbox == nil {
+		return
+	}
 	r.Post("/dev/sandbox/payments/{ref}/{decision}", httpx.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		d := chi.URLParam(r, "decision")
 		if d != "approve" && d != "decline" {

@@ -3,7 +3,6 @@ package app
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -58,11 +57,14 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		return nil, err
 	}
 	a := &App{Cfg: cfg, DB: pool, Redis: rdb, Metrics: obs.NewMetrics()}
-	if !cfg.IsDev() {
-		// A real SMS/WhatsApp provider is wired here once contracted.
-		return nil, errors.New("no notification provider is configured for this environment yet")
+	// config.Load has checked the provider names (and refused stand-ins in prod).
+	// Real SMS/WhatsApp and aggregator adapters are added beside these.
+	switch cfg.MessagingProvider {
+	case "outbox":
+		a.Sender = notifications.DevSender{Redis: rdb}
+	default:
+		return nil, fmt.Errorf("messaging provider %q is not wired", cfg.MessagingProvider)
 	}
-	a.Sender = notifications.DevSender{Redis: rdb}
 
 	if a.Config, err = tenantconfig.New(pool); err != nil {
 		return nil, err
@@ -74,9 +76,18 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		AccessTTL: cfg.AccessTokenTTL, RefreshTTL: cfg.RefreshTokenTTL,
 		AdminPhones: cfg.PlatformAdminPhones, Count: a.Metrics.Inc,
 	}
-	a.Sandbox = &payments.Sandbox{Redis: rdb, Secret: cfg.SandboxWebhookSecret}
+	providers := map[string]payments.Provider{}
+	for _, name := range cfg.PaymentProviders {
+		switch name {
+		case "sandbox":
+			a.Sandbox = &payments.Sandbox{Redis: rdb, Secret: cfg.SandboxWebhookSecret}
+			providers[name] = a.Sandbox
+		default:
+			return nil, fmt.Errorf("payment provider %q is not wired", name)
+		}
+	}
 	a.Payments = &payments.Service{
-		DB: pool, Providers: map[string]payments.Provider{"sandbox": a.Sandbox},
+		DB: pool, Providers: providers,
 		PublicBaseURL: cfg.PublicBaseURL, Count: a.Metrics.Inc,
 		Routing: func(ctx context.Context, tenantID string) (string, error) {
 			doc, _, err := a.Config.Effective(ctx, tenantID, "payment", "")

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -34,6 +35,14 @@ type Config struct {
 	// SandboxWebhookSecret signs webhooks from the sandbox payment provider.
 	SandboxWebhookSecret []byte
 
+	// MessagingProvider delivers SMS/WhatsApp. "outbox" is the stand-in until a
+	// provider is contracted: messages stay in Redis, readable by an operator
+	// (`josent outbox` on the server; also GET /dev/outbox in dev).
+	MessagingProvider string
+	// PaymentProviders are the enabled aggregators. "sandbox" simulates one
+	// (`josent sandbox-pay` settles a payment on a staging server).
+	PaymentProviders []string
+
 	MigrateOnStart bool
 	CORSOrigins    []string
 }
@@ -56,6 +65,14 @@ func Load() (Config, error) {
 		SandboxWebhookSecret: []byte(get("SANDBOX_WEBHOOK_SECRET", "")),
 		PlatformAdminPhones:  list(get("PLATFORM_ADMIN_PHONES", "")),
 		CORSOrigins:          list(get("CORS_ORIGINS", "http://localhost:3000")),
+		MessagingProvider:    get("MESSAGING_PROVIDER", "outbox"),
+		PaymentProviders:     list(get("PAYMENT_PROVIDERS", "sandbox")),
+	}
+	if !slices.Contains([]string{"dev", "test", "staging", "prod"}, c.Env) {
+		return c, fmt.Errorf("APP_ENV must be dev, test, staging or prod, not %q", c.Env)
+	}
+	if err := c.checkProviders(); err != nil {
+		return c, err
 	}
 	var err error
 	if c.AccessTokenTTL, err = dur("ACCESS_TOKEN_TTL", 15*time.Minute); err != nil {
@@ -82,6 +99,35 @@ func Load() (Config, error) {
 		}
 	}
 	return c, nil
+}
+
+// Stand-ins are known providers that are not real: they never run in production.
+var (
+	messagingProviders = map[string]bool{"outbox": true}  // name → stand-in
+	paymentProviders   = map[string]bool{"sandbox": true} // name → stand-in
+)
+
+func (c Config) checkProviders() error {
+	standIn, ok := messagingProviders[c.MessagingProvider]
+	if !ok {
+		return fmt.Errorf("MESSAGING_PROVIDER %q is not supported", c.MessagingProvider)
+	}
+	if standIn && c.Env == "prod" {
+		return fmt.Errorf("MESSAGING_PROVIDER=%s is a stand-in and cannot run in production; configure a real SMS/WhatsApp provider", c.MessagingProvider)
+	}
+	if len(c.PaymentProviders) == 0 {
+		return errors.New("PAYMENT_PROVIDERS must name at least one provider")
+	}
+	for _, p := range c.PaymentProviders {
+		standIn, ok := paymentProviders[p]
+		if !ok {
+			return fmt.Errorf("PAYMENT_PROVIDERS: %q is not supported", p)
+		}
+		if standIn && c.Env == "prod" {
+			return fmt.Errorf("payment provider %s is a stand-in and cannot run in production; configure a real aggregator", p)
+		}
+	}
+	return nil
 }
 
 func get(k, def string) string {

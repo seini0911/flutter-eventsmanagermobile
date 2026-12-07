@@ -1,6 +1,7 @@
 # JOSENT backend (Go)
 
-One binary, `josent`, with several roles: `api`, `worker`, `migrate`, `healthcheck`.
+One binary, `josent`, with several roles: `api`, `worker`, `migrate`, `healthcheck`, and the
+operator commands `outbox` and `sandbox-pay` for a staging server.
 A modular monolith: each module owns its package and tables (spec: `../docs/spec/03-architecture.md`).
 
 | Package | What it does |
@@ -20,6 +21,11 @@ A modular monolith: each module owns its package and tables (spec: `../docs/spec
 ## Run
 From the repository root: `docker compose up -d --build` → API on http://localhost:18080.
 In development, sent messages (OTP codes) are at http://localhost:18080/dev/outbox.
+
+Providers are chosen by settings: `MESSAGING_PROVIDER` (`outbox`) and `PAYMENT_PROVIDERS`
+(`sandbox`). Both are stand-ins until real accounts exist; `config.Load` refuses them when
+`APP_ENV=prod`. A new adapter implements `notifications.Sender` or `payments.Provider`, is
+registered in `config` (name, not a stand-in) and wired in `app.New`.
 
 ## Test
 ```bash
