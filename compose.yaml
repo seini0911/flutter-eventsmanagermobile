@@ -37,7 +37,7 @@ services:
       retries: 30
 
   api:
-    image: josent-backend:dev
+    image: josent-backend:${IMAGE_TAG:-dev}
     build: { context: ./backend, target: runtime }
     command: ["api"]
     environment:
@@ -55,7 +55,7 @@ services:
     restart: unless-stopped
 
   worker:
-    image: josent-backend:dev  # same image as the API, built once
+    image: josent-backend:${IMAGE_TAG:-dev}  # same image as the API, built once
     command: ["worker"]
     environment:
       <<: *backend-env
@@ -70,7 +70,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: josent-web:dev
+    image: josent-web:${IMAGE_TAG:-dev}
     build: { context: ./web }
     environment:
       API_INTERNAL_URL: http://api:8080

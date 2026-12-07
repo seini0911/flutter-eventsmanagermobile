@@ -1,0 +1,23 @@
+# JOSENT self-hosted CI runner (Docker Desktop). See README.md.
+#   RUNNER_TOKEN=<token> docker compose -f infra/ci-runner/compose.yaml up -d --build
+name: josent-ci-runner
+services:
+  runner:
+    build: .
+    image: josent-ci-runner:2.338.2
+    restart: unless-stopped
+    # Host network: jobs reach their Postgres/Redis service containers on localhost.
+    network_mode: host
+    environment:
+      RUNNER_REPO: seini0911/flutter-eventsmanagermobile
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+      RUNNER_WORKDIR: /opt/josent-runner/work
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Same path inside and outside: bind mounts that jobs ask Docker for resolve correctly.
+      - /opt/josent-runner/work:/opt/josent-runner/work
+      - runner-home:/home/runner
+      - toolcache:/opt/hostedtoolcache
+volumes:
+  runner-home:
+  toolcache:

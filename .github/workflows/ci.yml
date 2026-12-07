@@ -32,17 +32,17 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
-        ports: ["5432:5432"]
+        ports: ["25432:5432"]   # uncommon host ports: safe on a shared self-hosted machine
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 30
       redis:
         image: redis:8-alpine
-        ports: ["6379:6379"]
+        ports: ["26379:6379"]
         options: >-
           --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 3s --health-retries 30
     env:
-      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
-      TEST_REDIS_URL: redis://localhost:6379/0
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:25432/postgres?sslmode=disable
+      TEST_REDIS_URL: redis://localhost:26379/0
     defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -132,6 +132,14 @@ jobs:
     needs: [backend, web]
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 25
+    # Own project name and ports: never touches a developer's local "josent" stack.
+    env:
+      COMPOSE_PROJECT_NAME: josent-ci
+      IMAGE_TAG: ci
+      API_PORT: "28080"
+      WEB_PORT: "23000"
+      POSTGRES_PORT: "35432"
+      REDIS_PORT: "36379"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -142,11 +150,11 @@ jobs:
         run: docker compose up -d --build --wait --wait-timeout 300
       - name: Smoke test (R0 exit criteria)
         working-directory: backend
-        run: go run ./cmd/smoke -api http://127.0.0.1:18080
+        run: go run ./cmd/smoke -api http://127.0.0.1:28080
       - name: Web answers through the stack
         run: |
-          curl -fsS http://127.0.0.1:13000/api/health
-          curl -fsS http://127.0.0.1:13000/ | grep -q "JOSENT"
+          curl -fsS http://127.0.0.1:23000/api/health
+          curl -fsS http://127.0.0.1:23000/ | grep -q "JOSENT"
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color --tail 200
