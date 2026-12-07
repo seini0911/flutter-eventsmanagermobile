@@ -1,6 +1,6 @@
 {
   "version": "0.1",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "completionMeaning": "How much of the section is settled. The rest is open questions or detail still to write.",
   "documents": [
     {
@@ -70,7 +70,7 @@
       "id": "R0",
       "title": "R0 · Foundations",
       "status": "active",
-      "detail": "Done and tested: monorepo, Docker for every app, CI (GitHub Actions, self-hosted fallback), phone OTP sign-in and sessions, tenants with row-level security, roles, versioned config, workflow engine, payments with a sandbox provider, FR/EN notifications (dev outbox), hash-chained audit log, web sign-in. Exit criteria pass in the smoke test. Left: real aggregator sandbox (needs CinetPay/Kpay accounts), real SMS/WhatsApp/push, staging and production (Terraform), backups with a restore test, dashboards (OpenTelemetry), Flutter design system."
+      "detail": "Done and tested: monorepo, Docker for every app, CI green on every push (GitHub Actions on a self-hosted runner while the GitHub account is locked for billing), phone OTP sign-in and sessions, tenants with row-level security, roles, versioned config, workflow engine, payments with a sandbox provider, FR/EN notifications (dev outbox), hash-chained audit log, web sign-in. Exit criteria pass in the smoke test. Left: real aggregator sandbox (needs CinetPay/Kpay accounts), real SMS/WhatsApp/push, staging and production (Terraform), backups with a restore test, dashboards (OpenTelemetry), Flutter design system."
     },
     {
       "id": "R1A",
@@ -113,6 +113,10 @@
     {
       "date": "2026-12-06",
       "text": "R0 foundations built: Go API and workers, Next.js web, Flutter in Docker, CI. The smoke test passes all R0 exit criteria locally."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "CI green: backend (race tests, lint, govulncheck), contract, web, mobile and the full Docker stack smoke test, on a self-hosted runner."
     }
   ]
 }
