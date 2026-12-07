@@ -92,7 +92,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Prometheus metrics (restrict at the edge in production) */
+        /** Prometheus metrics (dev only on this port; production serves them on the internal port 8081) */
         get: {
             parameters: {
                 query?: never;

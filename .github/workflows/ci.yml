@@ -139,6 +139,8 @@ jobs:
       COMPOSE_PROJECT_NAME: josent-ci
       IMAGE_TAG: ci
       API_PORT: "28080"
+      GRAFANA_PORT: "23001"
+      PROMETHEUS_PORT: "29090"
       WEB_PORT: "23000"
       POSTGRES_PORT: "35432"
       REDIS_PORT: "36379"
@@ -157,6 +159,20 @@ jobs:
         run: |
           docker compose --profile ops run --rm backup
           docker compose --profile ops run --rm backup /scripts/restore-test.sh
+      - name: Dashboards (Prometheus scrapes API and worker, Grafana loads the dashboard)
+        run: |
+          docker compose --profile obs up -d prometheus grafana
+          for i in $(seq 1 30); do
+            up=$(curl -fsS 'http://127.0.0.1:29090/api/v1/query?query=sum(up)' | jq -r '.data.result[0].value[1] // 0') || up=0
+            [ "$up" = "2" ] && break; sleep 3
+          done
+          [ "$up" = "2" ] || { echo "Prometheus sees $up of 2 targets"; exit 1; }
+          ok=0
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:23001/api/dashboards/uid/josent-overview | jq -e '.dashboard.panels | length > 10' >/dev/null && { ok=1; break; }
+            sleep 3
+          done
+          [ "$ok" = 1 ] || { echo "Grafana did not load the JOSENT dashboard"; exit 1; }
       - name: Web answers through the stack
         run: |
           curl -fsS http://127.0.0.1:23000/api/health

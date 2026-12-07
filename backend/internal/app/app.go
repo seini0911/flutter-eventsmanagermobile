@@ -102,7 +102,11 @@ func (a *App) Router() http.Handler {
 
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
 	r.Get("/readyz", httpx.Handle(a.ready))
-	r.Handle("/metrics", a.Metrics.Handler())
+	// Metrics are served on the internal listener (:8081); the public router
+	// exposes them only in dev, for the smoke test.
+	if a.Cfg.IsDev() {
+		r.Handle("/metrics", a.Metrics.Handler())
+	}
 	r.Get("/v1/version", httpx.Handle(func(w http.ResponseWriter, _ *http.Request) error {
 		return httpx.JSON(w, http.StatusOK, map[string]any{"version": Version, "env": a.Cfg.Env})
 	}))
@@ -178,6 +182,11 @@ func (a *App) RunAPI(ctx context.Context) error {
 		IdleTimeout:       120 * time.Second,
 		MaxHeaderBytes:    32 << 10,
 	}
+	// Internal listener for Prometheus; never published outside the private network.
+	internal := &http.Server{Addr: ":8081", Handler: a.Metrics.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	go func() { _ = internal.ListenAndServe() }()
+	defer func() { _ = internal.Close() }()
+
 	errc := make(chan error, 1)
 	go func() {
 		slog.Info("api listening", "addr", a.Cfg.HTTPAddr, "version", Version)
@@ -219,8 +228,17 @@ func (a *App) RunWorker(ctx context.Context) error {
 	if err := client.Start(ctx); err != nil {
 		return err
 	}
-	// Liveness for the container healthcheck.
-	hs := &http.Server{Addr: ":8081", ReadHeaderTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })}
+	// Job outcomes and timings, for dashboards and alerts.
+	events, unsubscribe := client.Subscribe(river.EventKindJobCompleted, river.EventKindJobFailed,
+		river.EventKindJobCancelled, river.EventKindJobSnoozed)
+	defer unsubscribe()
+	go a.countJobs(events)
+
+	// Liveness for the container healthcheck, and the worker's metrics.
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", a.Metrics.Handler())
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
+	hs := &http.Server{Addr: ":8081", ReadHeaderTimeout: 5 * time.Second, Handler: mux}
 	go func() { _ = hs.ListenAndServe() }()
 	slog.Info("worker started", "version", Version)
 	<-ctx.Done()
@@ -232,4 +250,25 @@ func (a *App) RunWorker(ctx context.Context) error {
 		return fmt.Errorf("stop worker: %w", err)
 	}
 	return nil
+}
+
+// countJobs turns River job events into metrics until the subscription closes.
+func (a *App) countJobs(events <-chan *river.Event) {
+	outcome := map[river.EventKind]string{
+		river.EventKindJobCompleted: "completed",
+		river.EventKindJobFailed:    "failed",
+		river.EventKindJobCancelled: "cancelled",
+		river.EventKindJobSnoozed:   "snoozed",
+	}
+	for ev := range events {
+		if ev.Job == nil {
+			continue
+		}
+		a.Metrics.Inc("jobs_total", "Background jobs by kind, queue and outcome.",
+			"kind", ev.Job.Kind, "queue", ev.Job.Queue, "outcome", outcome[ev.Kind])
+		if ev.JobStats != nil {
+			a.Metrics.Observe("job_run_seconds", "Time a job spent running.", ev.JobStats.RunDuration.Seconds(), "kind", ev.Job.Kind)
+			a.Metrics.Observe("job_queue_wait_seconds", "Time a job waited before it started.", ev.JobStats.QueueWaitDuration.Seconds(), "kind", ev.Job.Kind)
+		}
+	}
 }

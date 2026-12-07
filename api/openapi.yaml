@@ -46,7 +46,7 @@ paths:
   /metrics:
     get:
       tags: [ops]
-      summary: Prometheus metrics (restrict at the edge in production)
+      summary: "Prometheus metrics (dev only on this port; production serves them on the internal port 8081)"
       security: []
       responses:
         "200": { description: Metrics, content: { text/plain: { schema: { type: string } } } }

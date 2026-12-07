@@ -101,6 +101,35 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  # Dashboards: docker compose --profile obs up -d  →  Grafana http://localhost:13001
+  prometheus:
+    profiles: [obs]
+    image: prom/prometheus:v3.16.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-19090}:9090"]
+    restart: unless-stopped
+
+  grafana:
+    profiles: [obs]
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-josent-dev}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"     # local only: read-only viewer without login
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/josent-overview.json
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports: ["127.0.0.1:${GRAFANA_PORT:-13001}:3000"]
+    depends_on: [prometheus]
+    restart: unless-stopped
+
   # Flutter: analysis, tests and the Android APK in a container (a phone app
   # cannot run inside Docker; this gives every machine and CI the same SDK).
   mobile:
@@ -113,3 +142,5 @@ services:
 volumes:
   pgdata:
   backups:
+  promdata:
+  grafanadata:

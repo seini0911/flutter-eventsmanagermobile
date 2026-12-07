@@ -33,50 +33,59 @@ func NewLogger(env, service string) *slog.Logger {
 // Metrics is a minimal counter + histogram registry rendered in Prometheus text format.
 type Metrics struct {
 	mu       sync.Mutex
-	counters map[string]float64 // full series name -> value
-	help     map[string]string
+	counters map[string]float64 // series key -> value
 	hist     map[string]*histogram
+	help     map[string]string // metric name -> help text
+	kind     map[string]string // metric name -> "counter" | "histogram"
 }
 
-var durationBuckets = []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5}
+// DurationBuckets suit request and job latencies (seconds).
+var DurationBuckets = []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30}
 
 type histogram struct {
+	labels string // rendered label pairs without braces, may be empty
 	counts []uint64
 	sum    float64
 	n      uint64
 }
 
 func NewMetrics() *Metrics {
-	return &Metrics{counters: map[string]float64{}, help: map[string]string{}, hist: map[string]*histogram{}}
+	return &Metrics{counters: map[string]float64{}, hist: map[string]*histogram{}, help: map[string]string{}, kind: map[string]string{}}
 }
 
 // Inc adds 1 to counter name with the given label pairs ("k", "v", ...).
 func (m *Metrics) Inc(name, help string, labels ...string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.help[name] = help
-	m.counters[series(name, labels)]++
+	m.help[name], m.kind[name] = help, "counter"
+	m.counters[name+"{"+pairs(labels)+"}"]++
+}
+
+// Observe records one value (seconds) in histogram name, using DurationBuckets.
+func (m *Metrics) Observe(name, help string, seconds float64, labels ...string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.help[name], m.kind[name] = help, "histogram"
+	l := pairs(labels)
+	key := name + "{" + l + "}"
+	h := m.hist[key]
+	if h == nil {
+		h = &histogram{labels: l, counts: make([]uint64, len(DurationBuckets))}
+		m.hist[key] = h
+	}
+	for i, b := range DurationBuckets {
+		if seconds <= b {
+			h.counts[i]++
+		}
+	}
+	h.sum += seconds
+	h.n++
 }
 
 // ObserveHTTP records one finished request.
 func (m *Metrics) ObserveHTTP(method, route string, status int, d time.Duration) {
 	m.Inc("http_requests_total", "HTTP requests by route and status.", "method", method, "route", route, "status", strconv.Itoa(status))
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	key := series("http_request_duration_seconds", []string{"method", method, "route", route})
-	h := m.hist[key]
-	if h == nil {
-		h = &histogram{counts: make([]uint64, len(durationBuckets))}
-		m.hist[key] = h
-	}
-	s := d.Seconds()
-	for i, b := range durationBuckets {
-		if s <= b {
-			h.counts[i]++
-		}
-	}
-	h.sum += s
-	h.n++
+	m.Observe("http_request_duration_seconds", "Request latency.", d.Seconds(), "method", method, "route", route)
 }
 
 func (m *Metrics) Handler() http.Handler {
@@ -88,63 +97,70 @@ func (m *Metrics) Handler() http.Handler {
 	})
 }
 
-// write renders every series; strings.Builder writes cannot fail.
+// write renders every metric family, sorted by name; strings.Builder writes cannot fail.
 func (m *Metrics) write(w *strings.Builder) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	keys := make([]string, 0, len(m.counters))
-	for k := range m.counters {
-		keys = append(keys, k)
+	names := make([]string, 0, len(m.help))
+	for n := range m.help {
+		names = append(names, n)
 	}
-	sort.Strings(keys)
-	seen := map[string]bool{}
-	for _, k := range keys {
-		name := k
-		if i := strings.IndexByte(k, '{'); i >= 0 {
-			name = k[:i]
+	sort.Strings(names)
+	for _, name := range names {
+		_, _ = fmt.Fprintf(w, "# HELP %s %s\n# TYPE %s %s\n", name, m.help[name], name, m.kind[name])
+		if m.kind[name] == "counter" {
+			for _, k := range sortedKeys(m.counters, name) {
+				_, _ = fmt.Fprintf(w, "%s %s\n", strings.TrimSuffix(k, "{}"), strconv.FormatFloat(m.counters[k], 'f', -1, 64))
+			}
+			continue
 		}
-		if !seen[name] {
-			_, _ = fmt.Fprintf(w, "# HELP %s %s\n# TYPE %s counter\n", name, m.help[name], name)
-			seen[name] = true
+		for _, k := range sortedKeys(m.hist, name) {
+			h := m.hist[k]
+			join := func(extra string) string {
+				switch {
+				case h.labels == "":
+					return extra
+				case extra == "":
+					return h.labels
+				}
+				return h.labels + "," + extra
+			}
+			for i, b := range DurationBuckets {
+				_, _ = fmt.Fprintf(w, "%s_bucket{%s} %d\n", name, join(`le="`+strconv.FormatFloat(b, 'g', -1, 64)+`"`), h.counts[i])
+			}
+			_, _ = fmt.Fprintf(w, "%s_bucket{%s} %d\n", name, join(`le="+Inf"`), h.n)
+			_, _ = fmt.Fprintf(w, "%s_sum{%s} %s\n", name, join(""), strconv.FormatFloat(h.sum, 'f', -1, 64))
+			_, _ = fmt.Fprintf(w, "%s_count{%s} %d\n", name, join(""), h.n)
 		}
-		_, _ = fmt.Fprintf(w, "%s %s\n", k, strconv.FormatFloat(m.counters[k], 'f', -1, 64))
-	}
-	hk := make([]string, 0, len(m.hist))
-	for k := range m.hist {
-		hk = append(hk, k)
-	}
-	sort.Strings(hk)
-	if len(hk) > 0 {
-		_, _ = fmt.Fprint(w, "# HELP http_request_duration_seconds Request latency.\n# TYPE http_request_duration_seconds histogram\n")
-	}
-	for _, k := range hk {
-		h := m.hist[k]
-		labels := strings.TrimSuffix(strings.TrimPrefix(k, "http_request_duration_seconds{"), "}")
-		for i, b := range durationBuckets {
-			_, _ = fmt.Fprintf(w, "http_request_duration_seconds_bucket{%s,le=\"%g\"} %d\n", labels, b, h.counts[i])
-		}
-		_, _ = fmt.Fprintf(w, "http_request_duration_seconds_bucket{%s,le=\"+Inf\"} %d\n", labels, h.n)
-		_, _ = fmt.Fprintf(w, "http_request_duration_seconds_sum{%s} %s\n", labels, strconv.FormatFloat(h.sum, 'f', -1, 64))
-		_, _ = fmt.Fprintf(w, "http_request_duration_seconds_count{%s} %d\n", labels, h.n)
 	}
 }
 
-func series(name string, labels []string) string {
-	if len(labels) == 0 {
-		return name
+// sortedKeys returns the series keys of metric name, sorted.
+func sortedKeys[V any](m map[string]V, name string) []string {
+	var keys []string
+	for k := range m {
+		if strings.HasPrefix(k, name+"{") {
+			keys = append(keys, k)
+		}
 	}
+	sort.Strings(keys)
+	return keys
+}
+
+// Prometheus text format escaping for label values: backslash, quote, newline.
+var escaper = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`)
+
+// pairs renders label pairs as k1="v1",k2="v2".
+func pairs(labels []string) string {
 	var b strings.Builder
-	b.WriteString(name)
-	b.WriteByte('{')
 	for i := 0; i+1 < len(labels); i += 2 {
 		if i > 0 {
 			b.WriteByte(',')
 		}
 		b.WriteString(labels[i])
 		b.WriteString(`="`)
-		b.WriteString(strings.NewReplacer(`\`, `\`, `"`, `\"`, "\n", `\n`).Replace(labels[i+1]))
+		b.WriteString(escaper.Replace(labels[i+1]))
 		b.WriteByte('"')
 	}
-	b.WriteByte('}')
 	return b.String()
 }

@@ -70,7 +70,7 @@
       "id": "R0",
       "title": "R0 · Foundations",
       "status": "active",
-      "detail": "Done and tested: monorepo, Docker for every app, CI green on every push (GitHub Actions on a self-hosted runner while the GitHub account is locked for billing), phone OTP sign-in and sessions, tenants with row-level security, roles, versioned config, workflow engine, payments with a sandbox provider, FR/EN notifications (dev outbox), hash-chained audit log, web sign-in. Exit criteria pass in the smoke test. Left: real aggregator sandbox (needs CinetPay/Kpay accounts), real SMS/WhatsApp/push, staging and production (Terraform), backups with a restore test, dashboards (OpenTelemetry), Flutter design system."
+      "detail": "Done and tested: monorepo, Docker for every app, CI green on every push (self-hosted runner while the GitHub account is locked for billing), phone OTP sign-in and sessions, tenants with row-level security, roles, versioned config, workflow engine, payments with a sandbox provider, FR/EN notifications (dev outbox), hash-chained audit log, web sign-in, backups with an automated restore test, metrics dashboards (Prometheus + Grafana). Exit criteria pass in CI. Left: real aggregator sandbox (needs CinetPay/Kpay accounts), real SMS/WhatsApp/push (needs provider accounts), staging and production with Terraform (needs the cloud choice), OpenTelemetry traces, Flutter design system."
     },
     {
       "id": "R1A",
@@ -117,6 +117,10 @@
     {
       "date": "2026-12-07",
       "text": "CI green: backend (race tests, lint, govulncheck), contract, web, mobile and the full Docker stack smoke test, on a self-hosted runner."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "Backups with an automated restore test (checksum, schema, RLS, audit chain) and Grafana dashboards (traffic, latency, security events, payments, jobs), both checked in CI."
     }
   ]
 }

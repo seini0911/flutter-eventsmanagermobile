@@ -27,6 +27,7 @@ docker compose ps                   # all should be "healthy"
 | API | http://localhost:18080 (`/healthz`, `/readyz`, `/metrics`, `/v1/...`) |
 | Sent SMS in dev (OTP codes) | http://localhost:18080/dev/outbox |
 | PostgreSQL / Redis | `localhost:55432` / `localhost:56379` |
+| Grafana / Prometheus (`--profile obs`) | http://localhost:13001 / http://localhost:19090 |
 
 Ports are in JOSENT's own range so they don't clash with other local stacks; override them in `.env`
 (see `.env.example`). The phone `+237690000001` is a JOSENT Control admin in dev.
@@ -42,6 +43,17 @@ End-to-end smoke test of the R0 exit criteria (stack running):
 ```bash
 cd backend && go run ./cmd/smoke -api http://localhost:18080
 ```
+
+## Dashboards
+
+```bash
+docker compose --profile obs up -d      # Prometheus + Grafana, provisioned
+```
+
+Grafana at http://localhost:13001 opens on **JOSENT · Overview**: services up, traffic, 5xx rate,
+p95 latency per route, security events (OTP limits, lockouts, refresh-token reuse, bad webhook
+signatures), sign-ins, payments by status, and background jobs by outcome and duration.
+The API and worker serve metrics on their internal port 8081, never published.
 
 ## Backups
 
