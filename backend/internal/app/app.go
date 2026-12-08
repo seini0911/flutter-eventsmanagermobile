@@ -16,6 +16,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 
+	"github.com/seini0911/flutter-eventsmanagermobile/backend/internal/events"
 	"github.com/seini0911/flutter-eventsmanagermobile/backend/internal/identity"
 	"github.com/seini0911/flutter-eventsmanagermobile/backend/internal/notifications"
 	"github.com/seini0911/flutter-eventsmanagermobile/backend/internal/payments"
@@ -41,6 +42,7 @@ type App struct {
 	Tenants  *tenants.Service
 	Config   *tenantconfig.Store
 	Payments *payments.Service
+	Events   *events.Service
 	Sandbox  *payments.Sandbox
 	jobs     *river.Client[pgx.Tx]
 }
@@ -70,6 +72,7 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		return nil, err
 	}
 	a.Tenants = &tenants.Service{DB: pool}
+	a.Events = &events.Service{DB: pool}
 	a.Identity = &identity.Service{
 		DB: pool, Sender: a.Sender, TokenSecret: cfg.TokenSecret,
 		OTP:       identity.OTPStore{Redis: rdb, Secret: cfg.OTPSecret, TTL: cfg.OTPTTL},
@@ -124,6 +127,7 @@ func (a *App) Router() http.Handler {
 
 	a.Identity.Routes(r)
 	a.Payments.Routes(r, a.Identity.RequireAuth)
+	a.Events.Routes(r, a.Identity.RequireAuth)
 	r.Group(func(r chi.Router) {
 		r.Use(a.Identity.RequireAuth)
 		a.tenantRoutes(r)

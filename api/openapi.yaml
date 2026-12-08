@@ -22,6 +22,7 @@ tags:
   - { name: tenants, description: "Institutions, roles, members and delegations" }
   - { name: config, description: "Versioned, schema-validated institution settings and workflow simulation" }
   - { name: payments, description: "Payments through licensed aggregators; JOSENT never holds third-party funds" }
+  - { name: events, description: "Private events, guests and personal invitations (flows 3 and 4)" }
   - { name: audit, description: "The append-only, hash-chained audit log" }
   - { name: ops, description: "Health, readiness, version and metrics" }
 security:
@@ -432,6 +433,111 @@ paths:
         "200": { description: Received }
         "401": { $ref: "#/components/responses/Problem" }
 
+  /v1/events:
+    get:
+      tags: [events]
+      summary: My events, upcoming first (soonest first), then past ones
+      responses:
+        "200": { description: Events, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Event" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [events]
+      summary: Create an event (screen 3.1)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EventInput" } } } }
+      responses:
+        "201": { description: Event, content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+  /v1/events/{id}:
+    parameters: [{ $ref: "#/components/parameters/eventId" }]
+    get:
+      tags: [events]
+      summary: One of my events, with reply counts (screen 3.4)
+      responses:
+        "200": { description: Event, content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+    put:
+      tags: [events]
+      summary: Replace the event's details and programme
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EventInput" } } } }
+      responses:
+        "200": { description: Event, content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/events/{id}/cancel:
+    parameters: [{ $ref: "#/components/parameters/eventId" }]
+    post:
+      tags: [events]
+      summary: Cancel the event; guests see it and can no longer reply
+      responses:
+        "200": { description: Event, content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/events/{id}/guests:
+    parameters: [{ $ref: "#/components/parameters/eventId" }]
+    get:
+      tags: [events]
+      summary: The guest list, by name
+      responses:
+        "200": { description: Guests, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Guest" } } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [events]
+      summary: Invite a guest; each guest gets a personal invitation code
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GuestInput" } } } }
+      responses:
+        "201": { description: Guest, content: { application/json: { schema: { $ref: "#/components/schemas/Guest" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { description: "guest_exists (same phone in this event) or event_cancelled", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/events/{id}/guests/{gid}:
+    parameters: [{ $ref: "#/components/parameters/eventId" }, { name: gid, in: path, required: true, schema: { type: string, format: uuid } }]
+    put:
+      tags: [events]
+      summary: Change a guest (fewer places lowers an existing confirmation to match)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GuestInput" } } } }
+      responses:
+        "200": { description: Guest, content: { application/json: { schema: { $ref: "#/components/schemas/Guest" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+    delete:
+      tags: [events]
+      summary: Remove a guest; their invitation link stops working
+      responses:
+        "204": { description: Removed }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/invitations/{code}:
+    parameters: [{ $ref: "#/components/parameters/inviteCode" }]
+    get:
+      tags: [events]
+      summary: A guest's personal invitation (no account; the code is the credential)
+      security: []
+      responses:
+        "200": { description: Invitation, content: { application/json: { schema: { $ref: "#/components/schemas/Invitation" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/invitations/{code}/rsvp:
+    parameters: [{ $ref: "#/components/parameters/inviteCode" }]
+    post:
+      tags: [events]
+      summary: Reply to an invitation (screen 4.2); a guest may change their mind
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [attending, declined] }
+                places: { type: integer, minimum: 0, maximum: 20, description: "1 to the guest's places when attending; ignored when declining" }
+                note: { type: string, maxLength: 300, description: e.g. dietary needs }
+      responses:
+        "200": { description: Invitation, content: { application/json: { schema: { $ref: "#/components/schemas/Invitation" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+
   /v1/tenants/{tid}/audit:
     parameters: [{ $ref: "#/components/parameters/tid" }, { $ref: "#/components/parameters/before" }, { $ref: "#/components/parameters/limit" }]
     get:
@@ -475,6 +581,8 @@ components:
     hall: { name: hall, in: query, description: Hall id for hall-level settings, schema: { type: string, format: uuid } }
     before: { name: before, in: query, description: Return entries with seq below this, schema: { type: integer } }
     limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+    eventId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    inviteCode: { name: code, in: path, required: true, schema: { type: string, pattern: "^[a-z2-9]{12}$" } }
   responses:
     Problem:
       description: Error (RFC 9457)
@@ -605,6 +713,96 @@ components:
         expires_at: { type: string, format: date-time }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+    EventType: { type: string, enum: [wedding, dot, birthday, baptism, funeral, corporate, other] }
+    EventPart:
+      type: object
+      required: [name, place, starts_at]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60, examples: [Mariage civil] }
+        place: { type: string, maxLength: 120 }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+    EventInput:
+      type: object
+      required: [type, title, parts]
+      properties:
+        type: { $ref: "#/components/schemas/EventType" }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        message: { type: string, maxLength: 1000, description: "A few words from the hosts, shown on the invitation" }
+        parts: { type: array, minItems: 1, maxItems: 10, items: { $ref: "#/components/schemas/EventPart" }, description: "The programme, stored in start order" }
+    Event:
+      type: object
+      required: [id, type, title, message, parts, starts_at, status, stats, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/EventType" }
+        title: { type: string }
+        message: { type: string }
+        parts: { type: array, items: { $ref: "#/components/schemas/EventPart" } }
+        starts_at: { type: [string, "null"], format: date-time }
+        status: { type: string, enum: [active, cancelled] }
+        stats:
+          type: object
+          required: [guests, places, attending, attending_places, declined, pending, checked_in]
+          properties:
+            guests: { type: integer }
+            places: { type: integer }
+            attending: { type: integer }
+            attending_places: { type: integer }
+            declined: { type: integer }
+            pending: { type: integer }
+            checked_in: { type: integer }
+        created_at: { type: string, format: date-time }
+    GuestInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        phone: { type: string, description: "Optional; Cameroon numbers may omit +237" }
+        category: { type: string, maxLength: 40, examples: [Famille] }
+        table: { type: string, maxLength: 40 }
+        places: { type: integer, minimum: 1, maximum: 20, default: 1 }
+    Guest:
+      type: object
+      required: [id, name, phone, category, table, places, invite_code, rsvp_status, rsvp_places, rsvp_note, responded_at, checked_in_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        phone: { type: [string, "null"] }
+        category: { type: string }
+        table: { type: string }
+        places: { type: integer }
+        invite_code: { type: string, description: "Personal link: /i/<invite_code>" }
+        rsvp_status: { $ref: "#/components/schemas/RSVPStatus" }
+        rsvp_places: { type: integer }
+        rsvp_note: { type: string }
+        responded_at: { type: [string, "null"], format: date-time }
+        checked_in_at: { type: [string, "null"], format: date-time }
+    RSVPStatus: { type: string, enum: [pending, attending, declined] }
+    Invitation:
+      type: object
+      required: [event, guest]
+      properties:
+        event:
+          type: object
+          required: [type, title, message, parts, status, host]
+          properties:
+            type: { $ref: "#/components/schemas/EventType" }
+            title: { type: string }
+            message: { type: string }
+            parts: { type: array, items: { $ref: "#/components/schemas/EventPart" } }
+            status: { type: string, enum: [active, cancelled] }
+            host: { type: string, description: The organiser's name }
+        guest:
+          type: object
+          required: [name, places, table, rsvp_status, rsvp_places, rsvp_note]
+          properties:
+            name: { type: string }
+            places: { type: integer }
+            table: { type: string }
+            rsvp_status: { $ref: "#/components/schemas/RSVPStatus" }
+            rsvp_places: { type: integer }
+            rsvp_note: { type: string }
     AuditRecord:
       type: object
       required: [seq, action, subject_type, subject_id, data, created_at]

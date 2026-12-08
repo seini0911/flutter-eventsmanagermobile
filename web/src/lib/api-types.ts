@@ -1269,6 +1269,422 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My events, upcoming first (soonest first), then past ones */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Events */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Event"][];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Create an event (screen 3.1) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EventInput"];
+                };
+            };
+            responses: {
+                /** @description Event */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Event"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        /** One of my events, with reply counts (screen 3.4) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Event */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Event"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        /** Replace the event's details and programme */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EventInput"];
+                };
+            };
+            responses: {
+                /** @description Event */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Event"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the event; guests see it and can no longer reply */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Event */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Event"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{id}/guests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        /** The guest list, by name */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Guests */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Guest"][];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        /** Invite a guest; each guest gets a personal invitation code */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GuestInput"];
+                };
+            };
+            responses: {
+                /** @description Guest */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Guest"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                /** @description guest_exists (same phone in this event) or event_cancelled */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{id}/guests/{gid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["eventId"];
+                gid: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a guest (fewer places lowers an existing confirmation to match) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                    gid: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GuestInput"];
+                };
+            };
+            responses: {
+                /** @description Guest */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Guest"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        /** Remove a guest; their invitation link stops working */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                    gid: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/invitations/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: components["parameters"]["inviteCode"];
+            };
+            cookie?: never;
+        };
+        /** A guest's personal invitation (no account; the code is the credential) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: components["parameters"]["inviteCode"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Invitation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Invitation"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/invitations/{code}/rsvp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: components["parameters"]["inviteCode"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply to an invitation (screen 4.2); a guest may change their mind */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: components["parameters"]["inviteCode"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "attending" | "declined";
+                        /** @description 1 to the guest's places when attending; ignored when declining */
+                        places?: number;
+                        /** @description e.g. dietary needs */
+                        note?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Invitation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Invitation"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                409: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tenants/{tid}/audit": {
         parameters: {
             query?: {
@@ -1542,6 +1958,98 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** @enum {string} */
+        EventType: "wedding" | "dot" | "birthday" | "baptism" | "funeral" | "corporate" | "other";
+        EventPart: {
+            /** @example Mariage civil */
+            name: string;
+            place: string;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at?: string;
+        };
+        EventInput: {
+            type: components["schemas"]["EventType"];
+            title: string;
+            /** @description A few words from the hosts, shown on the invitation */
+            message?: string;
+            /** @description The programme, stored in start order */
+            parts: components["schemas"]["EventPart"][];
+        };
+        Event: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["EventType"];
+            title: string;
+            message: string;
+            parts: components["schemas"]["EventPart"][];
+            /** Format: date-time */
+            starts_at: string | null;
+            /** @enum {string} */
+            status: "active" | "cancelled";
+            stats: {
+                guests: number;
+                places: number;
+                attending: number;
+                attending_places: number;
+                declined: number;
+                pending: number;
+                checked_in: number;
+            };
+            /** Format: date-time */
+            created_at: string;
+        };
+        GuestInput: {
+            name: string;
+            /** @description Optional; Cameroon numbers may omit +237 */
+            phone?: string;
+            /** @example Famille */
+            category?: string;
+            table?: string;
+            /** @default 1 */
+            places: number;
+        };
+        Guest: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            phone: string | null;
+            category: string;
+            table: string;
+            places: number;
+            /** @description Personal link: /i/<invite_code> */
+            invite_code: string;
+            rsvp_status: components["schemas"]["RSVPStatus"];
+            rsvp_places: number;
+            rsvp_note: string;
+            /** Format: date-time */
+            responded_at: string | null;
+            /** Format: date-time */
+            checked_in_at: string | null;
+        };
+        /** @enum {string} */
+        RSVPStatus: "pending" | "attending" | "declined";
+        Invitation: {
+            event: {
+                type: components["schemas"]["EventType"];
+                title: string;
+                message: string;
+                parts: components["schemas"]["EventPart"][];
+                /** @enum {string} */
+                status: "active" | "cancelled";
+                /** @description The organiser's name */
+                host: string;
+            };
+            guest: {
+                name: string;
+                places: number;
+                table: string;
+                rsvp_status: components["schemas"]["RSVPStatus"];
+                rsvp_places: number;
+                rsvp_note: string;
+            };
+        };
         AuditRecord: {
             seq: number;
             tenant_id?: string | null;
@@ -1584,6 +2092,8 @@ export interface components {
         /** @description Return entries with seq below this */
         before: number;
         limit: number;
+        eventId: string;
+        inviteCode: string;
     };
     requestBodies: never;
     headers: never;

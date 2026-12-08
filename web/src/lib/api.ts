@@ -9,6 +9,8 @@ export type Tokens = components["schemas"]["Tokens"];
 export type MyTenant = components["schemas"]["MyTenant"];
 export type Problem = components["schemas"]["Problem"];
 export type Ready = components["schemas"]["Ready"];
+export type Invitation = components["schemas"]["Invitation"];
+export type EventPart = components["schemas"]["EventPart"];
 
 const BASE = process.env.API_INTERNAL_URL ?? "http://localhost:18080";
 
@@ -71,6 +73,10 @@ export function messageFor(err: unknown): string {
       return err.retryAfter
         ? `Trop de tentatives. Réessayez dans ${formatWait(err.retryAfter)}.`
         : "Trop de tentatives. Réessayez plus tard.";
+    case "event_cancelled":
+      return "Cet événement a été annulé.";
+    case "not_found":
+      return "Invitation introuvable.";
     case "unauthorized":
       return "Votre session a expiré. Reconnectez-vous.";
     default:
