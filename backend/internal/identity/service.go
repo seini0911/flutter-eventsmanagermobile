@@ -4,9 +4,13 @@ package identity
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -30,12 +34,24 @@ type Service struct {
 }
 
 type User struct {
-	ID              string    `json:"id"`
-	Phone           string    `json:"phone"`
-	Name            string    `json:"name"`
-	Language        string    `json:"language"`
-	IsPlatformAdmin bool      `json:"is_platform_admin"`
-	CreatedAt       time.Time `json:"created_at"`
+	ID              string     `json:"id"`
+	Phone           string     `json:"phone"`
+	Name            string     `json:"name"`
+	Language        string     `json:"language"`
+	City            string     `json:"city"`
+	Intents         []string   `json:"intents"` // what the user is here for (Intents catalogue); never null
+	OnboardedAt     *time.Time `json:"onboarded_at"`
+	IsPlatformAdmin bool       `json:"is_platform_admin"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+// Intents is the catalogue of "I'm here to…" choices (onboarding, screen 1.4).
+var Intents = []string{"organise", "rent_hall", "provide_services", "institution"}
+
+const userColumns = `id, phone, name, language, city, intents, onboarded_at, is_platform_admin, created_at`
+
+func scanUser(row pgx.Row, u *User, extra ...any) error {
+	return row.Scan(append([]any{&u.ID, &u.Phone, &u.Name, &u.Language, &u.City, &u.Intents, &u.OnboardedAt, &u.IsPlatformAdmin, &u.CreatedAt}, extra...)...)
 }
 
 type Tokens struct {
@@ -47,6 +63,9 @@ type Tokens struct {
 }
 
 var ErrSessionInvalid = errors.New("session invalid")
+
+// ErrInvalidChannel: a sign-in code can be sent by "sms" or "whatsapp" only.
+var ErrInvalidChannel = errors.New("channel must be sms or whatsapp")
 
 func (s *Service) now() time.Time {
 	if s.Now != nil {
@@ -63,7 +82,16 @@ func (s *Service) count(name, help string, labels ...string) {
 
 // RequestCode sends a sign-in code. The OTP goes out directly (not through the
 // job queue) so the code is never written to the database.
-func (s *Service) RequestCode(ctx context.Context, rawPhone, lang, ip string) (phone string, err error) {
+// channel is "sms" (default when empty) or "whatsapp".
+func (s *Service) RequestCode(ctx context.Context, rawPhone, lang, channel, ip string) (phone string, err error) {
+	ch := notifications.SMS
+	switch channel {
+	case "", "sms":
+	case "whatsapp":
+		ch = notifications.WhatsApp
+	default:
+		return "", ErrInvalidChannel
+	}
 	phone, err = NormalizePhone(rawPhone)
 	if err != nil {
 		return "", err
@@ -83,7 +111,7 @@ func (s *Service) RequestCode(ctx context.Context, rawPhone, lang, ip string) (p
 	if err != nil {
 		return "", err
 	}
-	if err := s.Sender.Send(ctx, notifications.Message{To: phone, Channel: notifications.SMS, Template: "auth.otp", Language: lang, Body: body}); err != nil {
+	if err := s.Sender.Send(ctx, notifications.Message{To: phone, Channel: ch, Template: "auth.otp", Language: lang, Body: body}); err != nil {
 		return "", err
 	}
 	s.count("otp_sent_total", "OTP codes sent.")
@@ -110,12 +138,12 @@ func (s *Service) SignIn(ctx context.Context, rawPhone, code, deviceName, ip str
 	var t Tokens
 	err = db.InPlatform(ctx, s.DB, func(tx pgx.Tx) error {
 		var created bool
-		err := tx.QueryRow(ctx, `
+		err := scanUser(tx.QueryRow(ctx, `
 			INSERT INTO app_user (phone, is_platform_admin) VALUES ($1, $2)
 			ON CONFLICT (phone) DO UPDATE SET is_platform_admin = app_user.is_platform_admin OR EXCLUDED.is_platform_admin,
 			                                  updated_at = now()
-			RETURNING id, phone, name, language, is_platform_admin, created_at, (xmax = 0)`,
-			phone, isAdmin).Scan(&u.ID, &u.Phone, &u.Name, &u.Language, &u.IsPlatformAdmin, &u.CreatedAt, &created)
+			RETURNING `+userColumns+`, (xmax = 0)`,
+			phone, isAdmin), &u, &created)
 		if err != nil {
 			return err
 		}
@@ -258,22 +286,68 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Principal, er
 func (s *Service) Me(ctx context.Context, userID string) (User, error) {
 	var u User
 	err := db.InPlatform(ctx, s.DB, func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `SELECT id, phone, name, language, is_platform_admin, created_at FROM app_user WHERE id = $1`, userID).
-			Scan(&u.ID, &u.Phone, &u.Name, &u.Language, &u.IsPlatformAdmin, &u.CreatedAt)
+		return scanUser(tx.QueryRow(ctx, `SELECT `+userColumns+` FROM app_user WHERE id = $1`, userID), &u)
 	})
 	return u, err
 }
 
-// UpdateProfile changes the user's display name and language.
-func (s *Service) UpdateProfile(ctx context.Context, userID, name, lang string) (User, error) {
-	if lang != "fr" && lang != "en" {
-		return User{}, errors.New("language must be fr or en")
+// ErrInvalidProfile reports a profile update with a missing or invalid field.
+var ErrInvalidProfile = errors.New("invalid profile")
+
+// ProfileUpdate changes only the fields that are set.
+type ProfileUpdate struct {
+	Name     *string   `json:"name"`
+	Language *string   `json:"language"`
+	City     *string   `json:"city"`
+	Intents  *[]string `json:"intents"`
+}
+
+// UpdateProfile applies a partial update. The first update also marks
+// onboarding as done (completed or skipped), so it is not asked again.
+func (s *Service) UpdateProfile(ctx context.Context, userID string, p ProfileUpdate) (User, error) {
+	invalid := func(msg string) (User, error) { return User{}, fmt.Errorf("%w: %s", ErrInvalidProfile, msg) }
+	if p.Name == nil && p.Language == nil && p.City == nil && p.Intents == nil {
+		return invalid("nothing to update")
 	}
-	if len(name) > 120 {
-		return User{}, errors.New("name is too long")
+	if p.Name != nil {
+		if *p.Name = strings.TrimSpace(*p.Name); utf8.RuneCountInString(*p.Name) > 120 {
+			return invalid("name is too long (120 characters at most)")
+		}
+	}
+	if p.Language != nil && *p.Language != "fr" && *p.Language != "en" {
+		return invalid("language must be fr or en")
+	}
+	if p.City != nil {
+		if *p.City = strings.TrimSpace(*p.City); utf8.RuneCountInString(*p.City) > 80 {
+			return invalid("city is too long (80 characters at most)")
+		}
+	}
+	var intents []string
+	if p.Intents != nil {
+		for _, in := range *p.Intents {
+			if !slices.Contains(Intents, in) {
+				return invalid("unknown intent " + strconv.Quote(in))
+			}
+		}
+		for _, in := range Intents { // catalogue order, no duplicates
+			if slices.Contains(*p.Intents, in) {
+				intents = append(intents, in)
+			}
+		}
+		if intents == nil {
+			intents = []string{}
+		}
 	}
 	err := db.InPlatform(ctx, s.DB, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `UPDATE app_user SET name = $2, language = $3, updated_at = now() WHERE id = $1`, userID, name, lang)
+		_, err := tx.Exec(ctx, `
+			UPDATE app_user SET
+			    name         = COALESCE($2, name),
+			    language     = COALESCE($3, language),
+			    city         = COALESCE($4, city),
+			    intents      = COALESCE($5, intents),
+			    onboarded_at = COALESCE(onboarded_at, now()),
+			    updated_at   = now()
+			WHERE id = $1`, userID, p.Name, p.Language, p.City, intents)
 		return err
 	})
 	if err != nil {

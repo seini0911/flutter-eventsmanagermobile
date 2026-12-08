@@ -63,7 +63,7 @@ paths:
   /v1/auth/otp/request:
     post:
       tags: [auth]
-      summary: Send a sign-in code by SMS
+      summary: Send a sign-in code by SMS or WhatsApp
       description: Same answer whether or not the phone has an account. Limits per phone and IP; 60 s between two codes.
       security: []
       requestBody:
@@ -77,6 +77,7 @@ paths:
               properties:
                 phone: { type: string, examples: ["6 90 00 00 01", "+237690000001"] }
                 language: { type: string, enum: [fr, en] }
+                channel: { type: string, enum: [sms, whatsapp], default: sms }
       responses:
         "202":
           description: Code sent
@@ -152,16 +153,21 @@ paths:
         "401": { $ref: "#/components/responses/Problem" }
     patch:
       tags: [auth]
-      summary: Update name and language
+      summary: Update the profile (only the fields sent)
+      description: The first update also sets onboarded_at (onboarding completed or skipped). At least one field.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [name, language]
+              minProperties: 1
               additionalProperties: false
-              properties: { name: { type: string, maxLength: 120 }, language: { type: string, enum: [fr, en] } }
+              properties:
+                name: { type: string, maxLength: 120 }
+                language: { type: string, enum: [fr, en] }
+                city: { type: string, maxLength: 80 }
+                intents: { type: array, items: { $ref: "#/components/schemas/Intent" } }
       responses:
         "200": { description: User, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
         "400": { $ref: "#/components/responses/Problem" }
@@ -498,14 +504,21 @@ components:
         checks: { type: object, additionalProperties: { type: string, enum: [ok, down] } }
     User:
       type: object
-      required: [id, phone, name, language, is_platform_admin, created_at]
+      required: [id, phone, name, language, city, intents, onboarded_at, is_platform_admin, created_at]
       properties:
         id: { type: string, format: uuid }
         phone: { type: string }
         name: { type: string }
         language: { type: string, enum: [fr, en] }
+        city: { type: string }
+        intents: { type: array, items: { $ref: "#/components/schemas/Intent" } }
+        onboarded_at: { type: [string, "null"], format: date-time, description: "null until onboarding is completed or skipped" }
         is_platform_admin: { type: boolean }
         created_at: { type: string, format: date-time }
+    Intent:
+      type: string
+      description: What the user is here for (onboarding)
+      enum: [organise, rent_hall, provide_services, institution]
     Tokens:
       type: object
       required: [access_token, access_expires_at, refresh_token, refresh_expires_at, token_type]

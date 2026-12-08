@@ -27,11 +27,12 @@ func (s *Service) handleRequestCode(w http.ResponseWriter, r *http.Request) erro
 	var in struct {
 		Phone    string `json:"phone"`
 		Language string `json:"language"`
+		Channel  string `json:"channel"`
 	}
 	if err := httpx.Decode(r, &in); err != nil {
 		return err
 	}
-	phone, err := s.RequestCode(r.Context(), in.Phone, in.Language, httpx.ClientIP(r.Context()))
+	phone, err := s.RequestCode(r.Context(), in.Phone, in.Language, in.Channel, httpx.ClientIP(r.Context()))
 	if err != nil {
 		return authError(err)
 	}
@@ -88,16 +89,16 @@ func (s *Service) handleMe(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (s *Service) handleUpdateMe(w http.ResponseWriter, r *http.Request) error {
-	var in struct {
-		Name     string `json:"name"`
-		Language string `json:"language"`
-	}
+	var in ProfileUpdate
 	if err := httpx.Decode(r, &in); err != nil {
 		return err
 	}
-	u, err := s.UpdateProfile(r.Context(), MustPrincipal(r).UserID, in.Name, in.Language)
-	if err != nil {
+	u, err := s.UpdateProfile(r.Context(), MustPrincipal(r).UserID, in)
+	if errors.Is(err, ErrInvalidProfile) {
 		return httpx.BadRequest(err.Error())
+	}
+	if err != nil {
+		return err
 	}
 	return httpx.JSON(w, http.StatusOK, u)
 }
@@ -109,6 +110,8 @@ func authError(err error) error {
 		e := httpx.E(http.StatusTooManyRequests, "rate_limited", "Too many attempts. Please wait before trying again.")
 		e.RetryAfter = int(math.Ceil(rl.RetryAfter.Seconds()))
 		return e
+	case errors.Is(err, ErrInvalidChannel):
+		return httpx.E(http.StatusBadRequest, "invalid_channel", "The code can be sent by sms or whatsapp.")
 	case errors.Is(err, ErrInvalidPhone):
 		return httpx.E(http.StatusBadRequest, "invalid_phone", "Enter a valid phone number, e.g. 6 90 00 00 01.")
 	case errors.Is(err, ErrCodeInvalid):

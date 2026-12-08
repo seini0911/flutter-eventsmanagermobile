@@ -17,8 +17,9 @@ func TestMain(m *testing.M) { testdb.Main(m) }
 
 // captureSender keeps sent messages so tests can read the OTP.
 type captureSender struct {
-	mu   sync.Mutex
-	last map[string]string
+	mu       sync.Mutex
+	last     map[string]string
+	channels map[string]notifications.Channel
 }
 
 func (c *captureSender) Send(_ context.Context, m notifications.Message) error {
@@ -26,9 +27,17 @@ func (c *captureSender) Send(_ context.Context, m notifications.Message) error {
 	defer c.mu.Unlock()
 	if c.last == nil {
 		c.last = map[string]string{}
+		c.channels = map[string]notifications.Channel{}
 	}
 	c.last[m.To] = m.Body
+	c.channels[m.To] = m.Channel
 	return nil
+}
+
+func (c *captureSender) channel(phone string) notifications.Channel {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.channels[phone]
 }
 
 func (c *captureSender) code(t *testing.T, phone string) string {
@@ -37,6 +46,9 @@ func (c *captureSender) code(t *testing.T, phone string) string {
 	body := c.last[phone]
 	i := strings.Index(body, "code est ")
 	if i < 0 {
+		if j := strings.Index(body, "code is "); j >= 0 {
+			return body[j+8 : j+14]
+		}
 		t.Fatalf("no OTP sent to %s: %q", phone, body)
 	}
 	return body[i+9 : i+15]
@@ -59,7 +71,7 @@ func TestSignInRefreshAndSignOut(t *testing.T) {
 	s, snd := newService(t)
 	phone, ip := testdb.Phone(), testdb.IP()
 
-	if _, err := s.RequestCode(ctx, phone, "fr", ip); err != nil {
+	if _, err := s.RequestCode(ctx, phone, "fr", "", ip); err != nil {
 		t.Fatal(err)
 	}
 	u, tok, err := s.SignIn(ctx, phone, snd.code(t, phone), "Pixel 7", ip)
@@ -96,7 +108,7 @@ func TestCodeIsSingleUse(t *testing.T) {
 	ctx := context.Background()
 	s, snd := newService(t)
 	phone, ip := testdb.Phone(), testdb.IP()
-	if _, err := s.RequestCode(ctx, phone, "fr", ip); err != nil {
+	if _, err := s.RequestCode(ctx, phone, "fr", "", ip); err != nil {
 		t.Fatal(err)
 	}
 	code := snd.code(t, phone)
@@ -112,7 +124,7 @@ func TestStolenRefreshTokenRevokesSession(t *testing.T) {
 	ctx := context.Background()
 	s, snd := newService(t)
 	phone, ip := testdb.Phone(), testdb.IP()
-	_, _ = s.RequestCode(ctx, phone, "fr", ip)
+	_, _ = s.RequestCode(ctx, phone, "fr", "", ip)
 	_, tok, err := s.SignIn(ctx, phone, snd.code(t, phone), "d", ip)
 	if err != nil {
 		t.Fatal(err)
@@ -134,11 +146,11 @@ func TestOTPSendLimits(t *testing.T) {
 	ctx := context.Background()
 	s, _ := newService(t)
 	phone, ip := testdb.Phone(), testdb.IP()
-	if _, err := s.RequestCode(ctx, phone, "fr", ip); err != nil {
+	if _, err := s.RequestCode(ctx, phone, "fr", "", ip); err != nil {
 		t.Fatal(err)
 	}
 	// A second request within the 60 s cooldown is refused with a wait time.
-	_, err := s.RequestCode(ctx, phone, "fr", ip)
+	_, err := s.RequestCode(ctx, phone, "fr", "", ip)
 	var rl *identity.RateLimitError
 	if !errors.As(err, &rl) || rl.RetryAfter <= 0 || rl.RetryAfter > time.Minute {
 		t.Fatalf("expected cooldown, got %v", err)
@@ -149,7 +161,7 @@ func TestBruteForceIsLockedOut(t *testing.T) {
 	ctx := context.Background()
 	s, snd := newService(t)
 	phone, ip := testdb.Phone(), testdb.IP()
-	if _, err := s.RequestCode(ctx, phone, "fr", ip); err != nil {
+	if _, err := s.RequestCode(ctx, phone, "fr", "", ip); err != nil {
 		t.Fatal(err)
 	}
 	real := snd.code(t, phone)

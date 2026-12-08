@@ -170,7 +170,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Send a sign-in code by SMS
+         * Send a sign-in code by SMS or WhatsApp
          * @description Same answer whether or not the phone has an account. Limits per phone and IP; 60 s between two codes.
          */
         post: {
@@ -190,6 +190,11 @@ export interface paths {
                         phone: string;
                         /** @enum {string} */
                         language?: "fr" | "en";
+                        /**
+                         * @default sms
+                         * @enum {string}
+                         */
+                        channel?: "sms" | "whatsapp";
                     };
                 };
             };
@@ -384,7 +389,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update name and language */
+        /**
+         * Update the profile (only the fields sent)
+         * @description The first update also sets onboarded_at (onboarding completed or skipped). At least one field.
+         */
         patch: {
             parameters: {
                 query?: never;
@@ -395,9 +403,11 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        name: string;
+                        name?: string;
                         /** @enum {string} */
-                        language: "fr" | "en";
+                        language?: "fr" | "en";
+                        city?: string;
+                        intents?: components["schemas"]["Intent"][];
                     };
                 };
             };
@@ -1422,10 +1432,22 @@ export interface components {
             name: string;
             /** @enum {string} */
             language: "fr" | "en";
+            city: string;
+            intents: components["schemas"]["Intent"][];
+            /**
+             * Format: date-time
+             * @description null until onboarding is completed or skipped
+             */
+            onboarded_at: string | null;
             is_platform_admin: boolean;
             /** Format: date-time */
             created_at: string;
         };
+        /**
+         * @description What the user is here for (onboarding)
+         * @enum {string}
+         */
+        Intent: "organise" | "rent_hall" | "provide_services" | "institution";
         Tokens: {
             access_token: string;
             /** Format: date-time */
