@@ -284,4 +284,220 @@ class L10nFr extends L10n {
 
   @override
   String get errorGeneric => 'Une erreur est survenue. Réessayez.';
+
+  @override
+  String get eventsTitle => 'Mes événements';
+
+  @override
+  String get eventsEmptyTitle => 'Aucun événement pour l\'instant';
+
+  @override
+  String get eventsEmptyBody =>
+      'Créez votre premier événement : programme, invités et réponses au même endroit.';
+
+  @override
+  String get eventsNew => 'Nouvel événement';
+
+  @override
+  String get eventsLoadError => 'Impossible de charger vos événements.';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String eventType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'wedding': 'Mariage',
+      'dot': 'Dot',
+      'birthday': 'Anniversaire',
+      'baptism': 'Baptême',
+      'funeral': 'Obsèques',
+      'corporate': 'Entreprise',
+      'other': 'Autre',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String eventGuestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invités',
+      one: '1 invité',
+      zero: 'Aucun invité',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventAttendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count confirmés',
+      one: '1 confirmé',
+      zero: 'aucune confirmation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventCancelled => 'Annulé';
+
+  @override
+  String get newEventType => 'Type d\'événement';
+
+  @override
+  String get newEventName => 'Titre';
+
+  @override
+  String get newEventNameHint => 'Ex. Brenda & Junior';
+
+  @override
+  String get newEventMessage => 'Un mot pour vos invités (facultatif)';
+
+  @override
+  String get newEventMessageHint =>
+      'Ex. Nous serions heureux de vous compter parmi nous.';
+
+  @override
+  String get newEventProgramme => 'Programme';
+
+  @override
+  String get newEventProgrammeHint =>
+      'Chaque moment a son lieu et son heure : dot, mairie, église, réception…';
+
+  @override
+  String get newEventPartName => 'Moment';
+
+  @override
+  String get newEventPartNameHint => 'Ex. Mariage civil';
+
+  @override
+  String get newEventPartPlace => 'Lieu';
+
+  @override
+  String get newEventPartPlaceHint => 'Ex. Mairie de Douala Ier';
+
+  @override
+  String get newEventPartWhen => 'Date et heure';
+
+  @override
+  String get newEventPickWhen => 'Choisir';
+
+  @override
+  String get newEventAddPart => 'Ajouter un moment';
+
+  @override
+  String get newEventRemovePart => 'Retirer ce moment';
+
+  @override
+  String get newEventCreate => 'Créer l\'événement';
+
+  @override
+  String get newEventTitleRequired => 'Donnez un titre à votre événement.';
+
+  @override
+  String get newEventPartRequired =>
+      'Chaque moment a besoin d\'un nom, d\'une date et d\'une heure.';
+
+  @override
+  String get eventProgramme => 'Programme';
+
+  @override
+  String get eventGuests => 'Invités';
+
+  @override
+  String get eventAddGuest => 'Ajouter un invité';
+
+  @override
+  String get eventGuestsEmpty =>
+      'Ajoutez vos invités : chacun reçoit son propre lien d\'invitation.';
+
+  @override
+  String get statReplies => 'Réponses';
+
+  @override
+  String get statAttending => 'Confirmés';
+
+  @override
+  String get statPending => 'En attente';
+
+  @override
+  String get statDeclined => 'Déclinés';
+
+  @override
+  String get rsvpPending => 'En attente';
+
+  @override
+  String get rsvpAttending => 'Confirmé';
+
+  @override
+  String get rsvpDeclined => 'Décliné';
+
+  @override
+  String placesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestName => 'Nom de l\'invité';
+
+  @override
+  String get guestNameHint => 'Ex. Tante Marie';
+
+  @override
+  String get guestPhone => 'Téléphone (facultatif)';
+
+  @override
+  String get guestPlaces => 'Places';
+
+  @override
+  String get guestAdd => 'Ajouter';
+
+  @override
+  String get guestNameRequired => 'Entrez le nom de l\'invité.';
+
+  @override
+  String get guestExists => 'Ce numéro est déjà invité.';
+
+  @override
+  String guestAdded(String name) {
+    return '$name est invité(e).';
+  }
+
+  @override
+  String get copyInvitation => 'Copier le lien d\'invitation';
+
+  @override
+  String get invitationCopied =>
+      'Lien copié. Collez-le dans WhatsApp ou un SMS.';
+
+  @override
+  String get removeGuest => 'Retirer l\'invité';
+
+  @override
+  String guestNote(String note) {
+    return 'Note : $note';
+  }
+
+  @override
+  String get cancelEvent => 'Annuler l\'événement';
+
+  @override
+  String get cancelEventBody =>
+      'Vos invités verront que l\'événement est annulé et ne pourront plus répondre.';
+
+  @override
+  String get keepEvent => 'Garder';
+
+  @override
+  String get eventCancelledBanner => 'Cet événement est annulé.';
 }

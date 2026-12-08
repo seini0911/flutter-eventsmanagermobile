@@ -35,6 +35,18 @@ class ApiClient {
   Future<Tokens?>? _refreshing;
 
   Future<Map<String, dynamic>?> call(String method, String path, {Object? body, bool auth = false}) async {
+    final json = await callJson(method, path, body: body, auth: auth);
+    return json is Map<String, dynamic> ? json : null;
+  }
+
+  /// A JSON list, e.g. `GET /v1/events`.
+  Future<List<Map<String, dynamic>>> list(String path, {bool auth = true}) async {
+    final json = await callJson('GET', path, auth: auth);
+    return [for (final e in (json as List?) ?? const []) e as Map<String, dynamic>];
+  }
+
+  /// Any JSON answer (object, list or nothing).
+  Future<Object?> callJson(String method, String path, {Object? body, bool auth = false}) async {
     if (!auth) return _send(method, path, body: body);
     final tokens = await store.readTokens();
     if (tokens == null) throw const ApiException(status: 401, code: 'unauthorized');
@@ -54,8 +66,8 @@ class ApiClient {
       try {
         final current = await store.readTokens();
         if (current != null && current.refresh != stale.refresh) return current; // already rotated
-        final res = await _send('POST', '/v1/auth/refresh', body: {'refresh_token': stale.refresh});
-        final t = Tokens.fromJson(res!['tokens'] as Map<String, dynamic>);
+        final res = await _send('POST', '/v1/auth/refresh', body: {'refresh_token': stale.refresh}) as Map<String, dynamic>;
+        final t = Tokens.fromJson(res['tokens'] as Map<String, dynamic>);
         await store.writeTokens(t);
         return t;
       } on ApiException catch (e) {
@@ -69,7 +81,7 @@ class ApiClient {
     }();
   }
 
-  Future<Map<String, dynamic>?> _send(String method, String path, {Object? body, String? token}) async {
+  Future<Object?> _send(String method, String path, {Object? body, String? token}) async {
     final req = http.Request(method, Uri.parse('$baseUrl$path'));
     req.headers['Accept'] = 'application/json';
     if (token != null) req.headers['Authorization'] = 'Bearer $token';
@@ -85,7 +97,7 @@ class ApiClient {
     }
     final Object? json = res.body.isEmpty ? null : _decode(res.body);
     if (res.statusCode >= 200 && res.statusCode < 300) {
-      return json is Map<String, dynamic> ? json : null;
+      return json;
     }
     final j = json is Map<String, dynamic> ? json : const <String, dynamic>{};
     throw ApiException(

@@ -600,6 +600,342 @@ abstract class L10n {
   /// In fr, this message translates to:
   /// **'Une erreur est survenue. Réessayez.'**
   String get errorGeneric;
+
+  /// No description provided for @eventsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes événements'**
+  String get eventsTitle;
+
+  /// No description provided for @eventsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun événement pour l\'instant'**
+  String get eventsEmptyTitle;
+
+  /// No description provided for @eventsEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez votre premier événement : programme, invités et réponses au même endroit.'**
+  String get eventsEmptyBody;
+
+  /// No description provided for @eventsNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel événement'**
+  String get eventsNew;
+
+  /// No description provided for @eventsLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger vos événements.'**
+  String get eventsLoadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get retry;
+
+  /// No description provided for @eventType.
+  ///
+  /// In fr, this message translates to:
+  /// **'{type, select, wedding{Mariage} dot{Dot} birthday{Anniversaire} baptism{Baptême} funeral{Obsèques} corporate{Entreprise} other{Autre}}'**
+  String eventType(String type);
+
+  /// No description provided for @eventGuestCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun invité} =1{1 invité} other{{count} invités}}'**
+  String eventGuestCount(int count);
+
+  /// No description provided for @eventAttendingCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune confirmation} =1{1 confirmé} other{{count} confirmés}}'**
+  String eventAttendingCount(int count);
+
+  /// No description provided for @eventCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get eventCancelled;
+
+  /// No description provided for @newEventType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'événement'**
+  String get newEventType;
+
+  /// No description provided for @newEventName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get newEventName;
+
+  /// No description provided for @newEventNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Brenda & Junior'**
+  String get newEventNameHint;
+
+  /// No description provided for @newEventMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot pour vos invités (facultatif)'**
+  String get newEventMessage;
+
+  /// No description provided for @newEventMessageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Nous serions heureux de vous compter parmi nous.'**
+  String get newEventMessageHint;
+
+  /// No description provided for @newEventProgramme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme'**
+  String get newEventProgramme;
+
+  /// No description provided for @newEventProgrammeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque moment a son lieu et son heure : dot, mairie, église, réception…'**
+  String get newEventProgrammeHint;
+
+  /// No description provided for @newEventPartName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moment'**
+  String get newEventPartName;
+
+  /// No description provided for @newEventPartNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Mariage civil'**
+  String get newEventPartNameHint;
+
+  /// No description provided for @newEventPartPlace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu'**
+  String get newEventPartPlace;
+
+  /// No description provided for @newEventPartPlaceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Mairie de Douala Ier'**
+  String get newEventPartPlaceHint;
+
+  /// No description provided for @newEventPartWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date et heure'**
+  String get newEventPartWhen;
+
+  /// No description provided for @newEventPickWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get newEventPickWhen;
+
+  /// No description provided for @newEventAddPart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un moment'**
+  String get newEventAddPart;
+
+  /// No description provided for @newEventRemovePart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce moment'**
+  String get newEventRemovePart;
+
+  /// No description provided for @newEventCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer l\'événement'**
+  String get newEventCreate;
+
+  /// No description provided for @newEventTitleRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un titre à votre événement.'**
+  String get newEventTitleRequired;
+
+  /// No description provided for @newEventPartRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque moment a besoin d\'un nom, d\'une date et d\'une heure.'**
+  String get newEventPartRequired;
+
+  /// No description provided for @eventProgramme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme'**
+  String get eventProgramme;
+
+  /// No description provided for @eventGuests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invités'**
+  String get eventGuests;
+
+  /// No description provided for @eventAddGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un invité'**
+  String get eventAddGuest;
+
+  /// No description provided for @eventGuestsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez vos invités : chacun reçoit son propre lien d\'invitation.'**
+  String get eventGuestsEmpty;
+
+  /// No description provided for @statReplies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses'**
+  String get statReplies;
+
+  /// No description provided for @statAttending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmés'**
+  String get statAttending;
+
+  /// No description provided for @statPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get statPending;
+
+  /// No description provided for @statDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclinés'**
+  String get statDeclined;
+
+  /// No description provided for @rsvpPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get rsvpPending;
+
+  /// No description provided for @rsvpAttending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmé'**
+  String get rsvpAttending;
+
+  /// No description provided for @rsvpDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décliné'**
+  String get rsvpDeclined;
+
+  /// No description provided for @placesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 place} other{{count} places}}'**
+  String placesCount(int count);
+
+  /// No description provided for @guestName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'invité'**
+  String get guestName;
+
+  /// No description provided for @guestNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Tante Marie'**
+  String get guestNameHint;
+
+  /// No description provided for @guestPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (facultatif)'**
+  String get guestPhone;
+
+  /// No description provided for @guestPlaces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Places'**
+  String get guestPlaces;
+
+  /// No description provided for @guestAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get guestAdd;
+
+  /// No description provided for @guestNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le nom de l\'invité.'**
+  String get guestNameRequired;
+
+  /// No description provided for @guestExists.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro est déjà invité.'**
+  String get guestExists;
+
+  /// No description provided for @guestAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est invité(e).'**
+  String guestAdded(String name);
+
+  /// No description provided for @copyInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le lien d\'invitation'**
+  String get copyInvitation;
+
+  /// No description provided for @invitationCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié. Collez-le dans WhatsApp ou un SMS.'**
+  String get invitationCopied;
+
+  /// No description provided for @removeGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer l\'invité'**
+  String get removeGuest;
+
+  /// No description provided for @guestNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note : {note}'**
+  String guestNote(String note);
+
+  /// No description provided for @cancelEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'événement'**
+  String get cancelEvent;
+
+  /// No description provided for @cancelEventBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos invités verront que l\'événement est annulé et ne pourront plus répondre.'**
+  String get cancelEventBody;
+
+  /// No description provided for @keepEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get keepEvent;
+
+  /// No description provided for @eventCancelledBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet événement est annulé.'**
+  String get eventCancelledBanner;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

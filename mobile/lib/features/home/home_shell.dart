@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../design/design.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../events/events_page.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
 
@@ -12,7 +13,7 @@ Widget tabPage(HomeTab tab) => switch (tab) {
       HomeTab.home => const HomePage(),
       HomeTab.profile => const ProfilePage(),
       HomeTab.studio => const ComingSoonPage(icon: Icons.palette_outlined),
-      HomeTab.events => const ComingSoonPage(icon: Icons.event_outlined),
+      HomeTab.events => const EventsPage(),
       HomeTab.venues => const ComingSoonPage(icon: Icons.storefront_outlined),
     };
 

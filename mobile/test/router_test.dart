@@ -36,4 +36,12 @@ void main() {
     expect(go(Routes.welcome, auth: AuthState.signedIn(onboarded)), Routes.home);
     expect(go(Routes.profile, auth: AuthState.signedIn(onboarded)), isNull);
   });
+
+  test('pages inside a tab are open; look-alike paths are not', () {
+    final signedIn = AuthState.signedIn(onboarded);
+    expect(go(Routes.newEvent, auth: signedIn), isNull);
+    expect(go(Routes.event('e1'), auth: signedIn), isNull);
+    expect(go('/eventsx', auth: signedIn), Routes.home);
+    expect(go(Routes.event('e1')), Routes.welcome, reason: 'signed out');
+  });
 }

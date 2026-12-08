@@ -282,4 +282,220 @@ class L10nEn extends L10n {
 
   @override
   String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get eventsTitle => 'My events';
+
+  @override
+  String get eventsEmptyTitle => 'No events yet';
+
+  @override
+  String get eventsEmptyBody =>
+      'Create your first event: programme, guests and replies in one place.';
+
+  @override
+  String get eventsNew => 'New event';
+
+  @override
+  String get eventsLoadError => 'Couldn\'t load your events.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String eventType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'wedding': 'Wedding',
+      'dot': 'Dowry',
+      'birthday': 'Birthday',
+      'baptism': 'Baptism',
+      'funeral': 'Funeral',
+      'corporate': 'Corporate',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String eventGuestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count guests',
+      one: '1 guest',
+      zero: 'No guests',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventAttendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attending',
+      one: '1 attending',
+      zero: 'no confirmations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventCancelled => 'Cancelled';
+
+  @override
+  String get newEventType => 'Type of event';
+
+  @override
+  String get newEventName => 'Title';
+
+  @override
+  String get newEventNameHint => 'E.g. Brenda & Junior';
+
+  @override
+  String get newEventMessage => 'A word for your guests (optional)';
+
+  @override
+  String get newEventMessageHint =>
+      'E.g. We would be delighted to celebrate with you.';
+
+  @override
+  String get newEventProgramme => 'Programme';
+
+  @override
+  String get newEventProgrammeHint =>
+      'Each moment has its own place and time: dowry, town hall, church, reception…';
+
+  @override
+  String get newEventPartName => 'Moment';
+
+  @override
+  String get newEventPartNameHint => 'E.g. Civil wedding';
+
+  @override
+  String get newEventPartPlace => 'Place';
+
+  @override
+  String get newEventPartPlaceHint => 'E.g. Douala 1st district town hall';
+
+  @override
+  String get newEventPartWhen => 'Date and time';
+
+  @override
+  String get newEventPickWhen => 'Choose';
+
+  @override
+  String get newEventAddPart => 'Add a moment';
+
+  @override
+  String get newEventRemovePart => 'Remove this moment';
+
+  @override
+  String get newEventCreate => 'Create the event';
+
+  @override
+  String get newEventTitleRequired => 'Give your event a title.';
+
+  @override
+  String get newEventPartRequired =>
+      'Each moment needs a name, a date and a time.';
+
+  @override
+  String get eventProgramme => 'Programme';
+
+  @override
+  String get eventGuests => 'Guests';
+
+  @override
+  String get eventAddGuest => 'Add a guest';
+
+  @override
+  String get eventGuestsEmpty =>
+      'Add your guests: each one gets their own invitation link.';
+
+  @override
+  String get statReplies => 'Replies';
+
+  @override
+  String get statAttending => 'Attending';
+
+  @override
+  String get statPending => 'Waiting';
+
+  @override
+  String get statDeclined => 'Declined';
+
+  @override
+  String get rsvpPending => 'Waiting';
+
+  @override
+  String get rsvpAttending => 'Attending';
+
+  @override
+  String get rsvpDeclined => 'Declined';
+
+  @override
+  String placesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats',
+      one: '1 seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestName => 'Guest\'s name';
+
+  @override
+  String get guestNameHint => 'E.g. Aunt Marie';
+
+  @override
+  String get guestPhone => 'Phone (optional)';
+
+  @override
+  String get guestPlaces => 'Seats';
+
+  @override
+  String get guestAdd => 'Add';
+
+  @override
+  String get guestNameRequired => 'Enter the guest\'s name.';
+
+  @override
+  String get guestExists => 'This number is already invited.';
+
+  @override
+  String guestAdded(String name) {
+    return '$name is invited.';
+  }
+
+  @override
+  String get copyInvitation => 'Copy the invitation link';
+
+  @override
+  String get invitationCopied =>
+      'Link copied. Paste it into WhatsApp or a text message.';
+
+  @override
+  String get removeGuest => 'Remove the guest';
+
+  @override
+  String guestNote(String note) {
+    return 'Note: $note';
+  }
+
+  @override
+  String get cancelEvent => 'Cancel the event';
+
+  @override
+  String get cancelEventBody =>
+      'Your guests will see that the event is cancelled and can no longer reply.';
+
+  @override
+  String get keepEvent => 'Keep it';
+
+  @override
+  String get eventCancelledBanner => 'This event is cancelled.';
 }
