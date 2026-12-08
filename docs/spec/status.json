@@ -76,7 +76,7 @@
       "id": "R1A",
       "title": "R1 · Track A: Studio & private events",
       "status": "active",
-      "detail": "Flows 1–4 + JOSENT Control core. Flow 1 done and tested on the real API: language choice on first launch (1.0), welcome, phone and code (SMS or WhatsApp), profile (city, what the user is here for), home; animated transitions; the legacy screens are gone. Public web landing redesigned (animated, page transitions). Flows 3–4 started: events with a programme, guests with personal invitation codes, the guest page /i/<code> with RSVP (API and web), tested. Next: events in the Flutter app, then sending invitations, check-in and the Studio (flow 2)."
+      "detail": "Flows 1–4 + JOSENT Control core. Flow 1 done and tested on the real API: language choice on first launch (1.0), welcome, phone and code (SMS or WhatsApp), profile (city, what the user is here for), home; animated transitions; the legacy screens are gone. Public web landing redesigned (animated, page transitions). Flows 3–4 started: events with a programme, guests with personal invitation codes, the guest page /i/<code> with RSVP (API and web), and in the Flutter app the Events tab, new event and event page with guests and invitation links; tested end to end on the real stack. Next: sending invitations (WhatsApp/SMS, scheduled), reminders, check-in, then the Studio (flow 2)."
     },
     {
       "id": "R1B",
