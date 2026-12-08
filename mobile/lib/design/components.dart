@@ -131,7 +131,9 @@ class JosentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Card(child: Padding(padding: padding, child: child));
-    return onTap == null ? card : PressableScale(onTap: onTap, child: card);
+    if (onTap == null) return card;
+    // One button for screen readers, named by the card's content.
+    return Semantics(button: true, container: true, child: PressableScale(onTap: onTap, child: card));
   }
 }
 

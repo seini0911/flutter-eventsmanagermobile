@@ -21,10 +21,19 @@ class EventPage extends StatelessWidget {
   final Event? initial;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (context) => EventCubit(context.read<EventsApi>(), id, initial: initial, onChanged: context.read<EventsCubit>().upsert)..load(),
-    child: const _EventView(),
-  );
+  Widget build(BuildContext context) {
+    final list = context.read<EventsCubit>();
+    return PopScope(
+      // Guests may have replied while this page was open: the list refreshes on the way back.
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) list.load();
+      },
+      child: BlocProvider(
+        create: (context) => EventCubit(context.read<EventsApi>(), id, initial: initial, onChanged: list.upsert)..load(),
+        child: const _EventView(),
+      ),
+    );
+  }
 }
 
 void _toast(BuildContext context, String text) {
@@ -93,7 +102,7 @@ class _EventView extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Semantics(header: true, child: Text(t.eventGuests, style: context.text.titleLarge)),
+                        child: Semantics(header: true, container: true, child: Text(t.eventGuests, style: context.text.titleLarge)),
                       ),
                       if (s.guests.isNotEmpty) StatusPill(t.eventGuestCount(s.guests.length)),
                     ],
@@ -247,6 +256,7 @@ class _Stats extends StatelessWidget {
           if (i > 0) const SizedBox(width: JosentTokens.spaceSm),
           Expanded(
             child: Semantics(
+              container: true,
               label: '$label: $value',
               excludeSemantics: true,
               child: Container(
@@ -296,34 +306,38 @@ class _Programme extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(t.eventProgramme, style: context.text.titleLarge)),
+        Semantics(header: true, container: true, child: Text(t.eventProgramme, style: context.text.titleLarge)),
         const SizedBox(height: JosentTokens.spaceSm),
         for (final p in parts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: JosentTokens.spaceSm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 64,
-                  child: Text(
-                    time(p.startsAt, locale),
-                    style: josentStyle(size: 17, weight: FontWeight.w800, display: true, color: context.colors.primary),
+          // One moment, one node for screen readers.
+          Semantics(
+            container: true,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: JosentTokens.spaceSm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: Text(
+                      time(p.startsAt, locale),
+                      style: josentStyle(size: 17, weight: FontWeight.w800, display: true, color: context.colors.primary),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(p.name, style: context.text.titleMedium),
-                      Text(
-                        [longDay(p.startsAt, locale), if (p.place.isNotEmpty) p.place].join(' · '),
-                        style: context.text.bodySmall?.copyWith(color: context.josent.inkMuted),
-                      ),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(p.name, style: context.text.titleMedium),
+                        Text(
+                          [longDay(p.startsAt, locale), if (p.place.isNotEmpty) p.place].join(' · '),
+                          style: context.text.bodySmall?.copyWith(color: context.josent.inkMuted),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
       ],

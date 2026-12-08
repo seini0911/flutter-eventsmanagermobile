@@ -108,6 +108,8 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Dot'));
       await tester.enterText(find.widgetWithText(TextField, 'Ex. Brenda & Junior'), 'Dot de Brenda');
+      await settle(tester);
+      expect(find.text('Donnez un titre à votre événement.'), findsNothing, reason: 'typing clears the problem');
       await tester.enterText(find.widgetWithText(TextField, 'Ex. Mariage civil'), 'Remise de la dot');
       await tester.enterText(find.widgetWithText(TextField, 'Ex. Mairie de Douala Ier'), 'Bonapriso, Douala');
       await tester.ensureVisible(find.text('Choisir'));
@@ -152,11 +154,13 @@ void main() {
       expect(copied, endsWith('/i/${f.guests['e1']!.single['invite_code']}'));
       expect(find.textContaining('Lien copié'), findsOneWidget);
 
-      // Back to the list: the event is there with its guest count.
+      // The guest replies on their page while the organiser looks at the event;
+      // back on the list, the reply shows.
+      f.reply('e1', 'Tante Marie', status: 'attending', places: 2);
       await tester.tap(find.byType(BackButton));
       await settle(tester);
       expect(find.text('Dot de Brenda'), findsOneWidget);
-      expect(find.textContaining('1 invité'), findsOneWidget);
+      expect(find.textContaining('1 invité · 1 confirmé'), findsOneWidget);
     });
   });
 }

@@ -68,6 +68,7 @@ class _NewEventFormState extends State<_NewEventForm> {
     final tod = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(initial));
     if (tod == null || !mounted) return;
     setState(() => p.when = DateTime(day.year, day.month, day.day, tod.hour, tod.minute));
+    if (mounted) context.read<NewEventCubit>().edited();
   }
 
   void _submit() {
@@ -130,6 +131,7 @@ class _NewEventFormState extends State<_NewEventForm> {
                       label: t.newEventName,
                       hint: t.newEventNameHint,
                       controller: _title,
+                      onChanged: (_) => context.read<NewEventCubit>().edited(),
                       error: s.problem == NewEventProblem.titleMissing ? t.newEventTitleRequired : null,
                     ),
                   ),
@@ -139,7 +141,7 @@ class _NewEventFormState extends State<_NewEventForm> {
                     child: JosentTextField(label: t.newEventMessage, hint: t.newEventMessageHint, controller: _message),
                   ),
                   const SizedBox(height: JosentTokens.space2xl),
-                  Semantics(header: true, child: Text(t.newEventProgramme, style: context.text.titleLarge)),
+                  Semantics(header: true, container: true, child: Text(t.newEventProgramme, style: context.text.titleLarge)),
                   const SizedBox(height: 2),
                   Text(t.newEventProgrammeHint, style: context.text.bodySmall?.copyWith(color: context.josent.inkMuted)),
                   const SizedBox(height: JosentTokens.spaceMd),
@@ -228,7 +230,12 @@ class _PartCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: JosentTokens.spaceSm),
-              JosentTextField(label: t.newEventPartName, hint: t.newEventPartNameHint, controller: part.name),
+              JosentTextField(
+                label: t.newEventPartName,
+                hint: t.newEventPartNameHint,
+                controller: part.name,
+                onChanged: (_) => context.read<NewEventCubit>().edited(),
+              ),
               const SizedBox(height: JosentTokens.spaceMd),
               JosentTextField(label: t.newEventPartPlace, hint: t.newEventPartPlaceHint, controller: part.place),
               const SizedBox(height: JosentTokens.spaceMd),

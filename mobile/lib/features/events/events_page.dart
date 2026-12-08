@@ -32,7 +32,11 @@ class _EventsPageState extends State<EventsPage> {
     return Scaffold(
       // Scaffold animates the button in when the first event appears.
       floatingActionButton: hasEvents
-          ? FloatingActionButton.extended(onPressed: () => context.push(Routes.newEvent), icon: const Icon(Icons.add_rounded), label: Text(t.eventsNew))
+          ? FloatingActionButton.extended(
+              onPressed: () => context.push(Routes.newEvent),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(t.eventsNew),
+            )
           : null,
       body: SafeArea(
         child: RefreshIndicator(
@@ -43,7 +47,7 @@ class _EventsPageState extends State<EventsPage> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(JosentTokens.spaceXl, JosentTokens.spaceXl, JosentTokens.spaceXl, JosentTokens.spaceLg),
                 sliver: SliverToBoxAdapter(
-                  child: Semantics(header: true, child: Text(t.eventsTitle, style: context.text.headlineMedium)),
+                  child: Semantics(header: true, container: true, child: Text(t.eventsTitle, style: context.text.headlineMedium)),
                 ),
               ),
               ...switch (state.status) {

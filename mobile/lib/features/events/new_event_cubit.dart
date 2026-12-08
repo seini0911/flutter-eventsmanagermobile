@@ -33,6 +33,11 @@ class NewEventCubit extends Cubit<NewEventState> {
 
   final EventsApi api;
 
+  /// The user changed the form: a problem shown from the last attempt no longer applies.
+  void edited() {
+    if (state.problem != null || state.error != null) emit(const NewEventState());
+  }
+
   Future<void> submit({required EventType type, required String title, String message = '', required List<PartDraft> parts}) async {
     if (state.submitting) return;
     if (title.trim().isEmpty) return emit(const NewEventState(problem: NewEventProblem.titleMissing));
