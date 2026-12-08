@@ -7,7 +7,8 @@ x-backend-env: &backend-env
   DATABASE_URL: postgres://josent_app:josent_app@postgres:5432/josent?sslmode=disable
   REDIS_URL: redis://redis:6379/0
   PUBLIC_BASE_URL: http://api:8080
-  CORS_ORIGINS: http://localhost:${WEB_PORT:-13000}
+  # The web app, and the Flutter app's web build when run locally (flutter run -d web-server --web-port 13100).
+  CORS_ORIGINS: http://localhost:${WEB_PORT:-13000},http://localhost:${MOBILE_WEB_PORT:-13100}
   PLATFORM_ADMIN_PHONES: ${PLATFORM_ADMIN_PHONES:-+237690000001}
 
 services:

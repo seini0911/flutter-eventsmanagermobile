@@ -17,11 +17,12 @@ One person can hold several roles; an organiser can also be a provider, for exam
 
 ## Modules
 
-### M1. Identity and onboarding (1.1–1.5)
+### M1. Identity and onboarding (1.0–1.5)
+- First launch: the user chooses French or English (1.0). It can be changed any time in Profile; the account keeps it for SMS and WhatsApp messages.
 - Sign in with phone number + OTP by SMS or WhatsApp. No password.
-- OTP: 6 digits, valid 5 min, 5 attempts, resend after 30 s. Rate-limited per phone, per device and per IP.
+- OTP: 6 digits, valid 5 min, 5 attempts, resend after 60 s. Rate-limited per phone, per device and per IP.
 - Sessions: a short-lived access token and a refresh token bound to the device. The user can see and revoke their devices.
-- The profile holds only a name and an optional photo. Other data is asked for only when a feature needs it.
+- The profile holds a name, an optional photo, a city and what the user is here for (organise, rent out a hall, offer services, institution). All optional; the step can be skipped and is not asked again. Other data is asked for only when a feature needs it.
 
 ### M2. Studio: design and export (2.1–2.5)
 - Templates by occasion and culture (wax, toghu, ndop…), in French and English.

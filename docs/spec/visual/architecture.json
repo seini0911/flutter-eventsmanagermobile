@@ -9,7 +9,7 @@
   ],
   "nodes": [
     { "id": "guest", "x": 110, "y": 130, "label": "Guest phone", "sub": "browser · 2G/3G", "group": "client", "desc": "Guests open their personal invitation link from WhatsApp or SMS. No app and no account. The page must be usable on 3G in under 3 seconds." },
-    { "id": "mobile", "x": 110, "y": 340, "label": "Flutter app", "sub": "organisers · owners · scanner", "group": "client", "desc": "The mobile app for organisers, hall owners, providers, approvers and the welcome team. Works offline for drafts, guest lists and check-in." },
+    { "id": "mobile", "x": 110, "y": 340, "label": "Flutter app", "sub": "organisers · owners · scanner", "group": "client", "desc": "The mobile app for organisers, hall owners, providers, approvers and the welcome team. Works offline for drafts, guest lists and check-in. French or English, chosen on first launch." },
     { "id": "staff", "x": 110, "y": 560, "label": "Staff browser", "sub": "council · JOSENT Control", "group": "client", "desc": "Council staff use the back-office, and JOSENT staff use JOSENT Control, both in a desktop browser with MFA." },
     { "id": "cdn", "x": 340, "y": 340, "label": "Edge proxy", "sub": "Caddy (HTTPS) · CDN + WAF later", "group": "edge", "desc": "Today Caddy on the server: HTTPS certificates, HSTS, compression, and the real client IP for rate limits. Later a CDN with points of presence in Africa serves pages and images close to users and blocks attacks (WAF, DDoS protection) before they reach JOSENT." },
     { "id": "web", "x": 580, "y": 150, "label": "Next.js", "sub": "guest pages · Studio · admin", "group": "app", "desc": "Everything opened in a browser. Guest pages are rendered on the server with almost no JavaScript, so they are light on slow networks." },

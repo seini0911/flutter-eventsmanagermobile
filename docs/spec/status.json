@@ -1,6 +1,6 @@
 {
   "version": "0.1",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "completionMeaning": "How much of the section is settled. The rest is open questions or detail still to write.",
   "documents": [
     {
@@ -75,8 +75,8 @@
     {
       "id": "R1A",
       "title": "R1 · Track A: Studio & private events",
-      "status": "planned",
-      "detail": "Flows 1–4 + JOSENT Control core"
+      "status": "active",
+      "detail": "Flows 1–4 + JOSENT Control core. Flow 1 done and tested on the real API: language choice on first launch (1.0), welcome, phone and code (SMS or WhatsApp), profile (city, what the user is here for), home; animated transitions; the legacy screens are gone. Next: flows 2–4 (Studio, events and invitations, guests)."
     },
     {
       "id": "R1B",
@@ -129,6 +129,10 @@
     {
       "date": "2026-12-07",
       "text": "Server deployment for any provider (infra/deploy): Caddy with automatic HTTPS, scheduled backups with health status, operator commands for the stand-in providers; production refuses stand-ins. Fixed: per-route metrics labels, visitor IP forwarded from web to API, redirects behind the proxy."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Screen 1.0 added: choose French or English on first launch. Profile gains city and intents; the code can be sent by WhatsApp. OTP resend wait corrected to 60 s (as built). Flow 1 built in the Flutter app."
     }
   ]
 }

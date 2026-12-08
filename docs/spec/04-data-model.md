@@ -38,7 +38,7 @@ erDiagram
 
 | Entity | Key fields |
 |---|---|
-| `user` | phone (unique, E.164), name, language, status |
+| `user` | phone (unique, E.164), name, language, city, intents (what they are here for), onboarded at, status |
 | `device_session` | user, device, refresh token hash, last seen, revoked |
 | `tenant` | type (council, ministry, church, company, provider, individual_owner), name, country, status, verification |
 | `membership` | user, tenant, roles, scope (all, site, hall), valid from/to (for delegation) |
