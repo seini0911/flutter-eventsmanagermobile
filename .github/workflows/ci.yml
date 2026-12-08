@@ -66,7 +66,14 @@ jobs:
       - name: Coverage
         run: go tool cover -func=coverage.out | tail -1
       - name: Vulnerabilities (govulncheck)
-        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+        # Retried: on this connection the download of the vulnerability database
+        # sometimes breaks off ("unexpected EOF"). A real finding fails all three.
+        run: |
+          for attempt in 1 2 3; do
+            go run golang.org/x/vuln/cmd/govulncheck@latest ./... && exit 0
+            echo "::warning::govulncheck failed (attempt $attempt)"; sleep 15
+          done
+          exit 1
 
   contract:
     name: Contract and generated code (OpenAPI, design tokens)
