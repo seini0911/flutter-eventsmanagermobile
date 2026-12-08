@@ -57,9 +57,9 @@ erDiagram
 
 | Entity | Key fields |
 |---|---|
-| `event` | organiser, type, title, parts[] (name, place, start, end), visibility, status |
+| `event` | organiser, type, title, message, parts[] (name, place, start, end), starts at (first part), status (active, cancelled) |
 | `co_organiser` | event, user, rights |
-| `guest` | event, name, phone, category, table, places, invite code (unique), RSVP status, checked in at |
+| `guest` | event, name, phone (optional, unique per event), category, table, places, invite code (unique, 12 random characters), RSVP status, places and note, responded at, checked in at |
 | `message` | event, guest, channel, template, status, sent/delivered/read timestamps |
 | `gift_contribution` | event, contributor (name, masked phone), amount, payment, public or not |
 

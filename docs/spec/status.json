@@ -76,7 +76,7 @@
       "id": "R1A",
       "title": "R1 · Track A: Studio & private events",
       "status": "active",
-      "detail": "Flows 1–4 + JOSENT Control core. Flow 1 done and tested on the real API: language choice on first launch (1.0), welcome, phone and code (SMS or WhatsApp), profile (city, what the user is here for), home; animated transitions; the legacy screens are gone. Public web landing redesigned (animated, page transitions). Next: flows 2–4 (Studio, events and invitations, guests)."
+      "detail": "Flows 1–4 + JOSENT Control core. Flow 1 done and tested on the real API: language choice on first launch (1.0), welcome, phone and code (SMS or WhatsApp), profile (city, what the user is here for), home; animated transitions; the legacy screens are gone. Public web landing redesigned (animated, page transitions). Flows 3–4 started: events with a programme, guests with personal invitation codes, the guest page /i/<code> with RSVP (API and web), tested. Next: events in the Flutter app, then sending invitations, check-in and the Studio (flow 2)."
     },
     {
       "id": "R1B",
@@ -137,6 +137,10 @@
     {
       "date": "2026-12-08",
       "text": "R0 closed; real providers, Terraform and traces wait on accounts and the cloud choice. Public web page redesigned without the platform status block."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "Events and guests built: programme of parts, personal invitation codes, guest page with RSVP. Data model rows for event and guest updated (message, first-part date, reply places and note; no visibility field yet)."
     }
   ]
 }
