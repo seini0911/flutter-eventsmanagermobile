@@ -17,7 +17,7 @@ export function SignInForm({ next }: { next?: string }) {
           <span className="mb-1.5 block text-sm font-semibold">Numéro de téléphone</span>
           <div className="flex gap-2">
             <span className="grid h-12 place-items-center rounded-xl bg-surface-container px-3 text-sm font-semibold text-ink-muted">+237</span>
-            <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="6 90 00 00 01"
+            <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="6 XX XX XX XX"
               defaultValue={state.phone?.replace(/^\+237/, "")} className="field" aria-invalid={!!state.error} />
           </div>
         </label>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { api, type MyTenant } from "@/lib/api";
 import { requireUser } from "@/lib/session";
+import { Page } from "@/components/page";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Mon compte" };
@@ -13,11 +14,13 @@ const tenantTypes: Record<string, string> = {
 
 export default function AccountPage() {
   return (
-    <div className="mx-auto max-w-2xl pt-8">
-      <Suspense fallback={<div className="card h-48 animate-pulse" aria-busy="true" />}>
-        <Account />
-      </Suspense>
-    </div>
+    <Page>
+      <div className="mx-auto max-w-2xl pt-8">
+        <Suspense fallback={<div className="card h-48 animate-pulse" aria-busy="true" />}>
+          <Account />
+        </Suspense>
+      </div>
+    </Page>
   );
 }
 

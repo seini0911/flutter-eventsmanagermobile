@@ -1,26 +1,31 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { Page } from "@/components/page";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Connexion" };
 
 export default function SignInPage({ searchParams }: PageProps<"/connexion">) {
   return (
-    <div className="mx-auto max-w-md pt-10">
-      <div className="card animate-rise">
-        <h1 className="font-display text-2xl font-extrabold">Connexion</h1>
-        <p className="mt-1 text-sm text-ink-muted">Pas de mot de passe : un code vous est envoyé par SMS.</p>
-        <div className="mt-6">
-          <Suspense fallback={<SignInForm />}>
-            <FormWithNext searchParams={searchParams} />
-          </Suspense>
+    <Page>
+      <div className="relative mx-auto max-w-md pt-12">
+        <div className="pointer-events-none absolute -inset-x-20 -top-6 h-72 rounded-full bg-[radial-gradient(closest-side,rgb(180_140_255/0.35),transparent)] blur-2xl" aria-hidden />
+        <div className="card relative animate-rise shadow-[0_24px_60px_-30px_rgb(98_51_188/0.5)]">
+          <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-primary-container to-primary text-lg text-white" aria-hidden>✉</span>
+          <h1 className="mt-4 font-display text-2xl font-extrabold">Connexion</h1>
+          <p className="mt-1 text-sm text-ink-muted">Pas de mot de passe : un code vous est envoyé par SMS.</p>
+          <div className="mt-6">
+            <Suspense fallback={<SignInForm />}>
+              <FormWithNext searchParams={searchParams} />
+            </Suspense>
+          </div>
         </div>
+        <Suspense fallback={null}>
+          <DevHint />
+        </Suspense>
       </div>
-      <Suspense fallback={null}>
-        <DevHint />
-      </Suspense>
-    </div>
+    </Page>
   );
 }
 

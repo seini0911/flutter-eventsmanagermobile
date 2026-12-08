@@ -18,9 +18,38 @@
 html { color-scheme: light; }
 body { background: var(--color-surface); color: var(--color-ink); }
 
+/* ---- Motion: the same language as the mobile app ---------------------- */
+
+/* Page changes (React <ViewTransition>, see components/page.tsx): fade through. */
+::view-transition-old(.page-out) { animation: 160ms ease-in both page-fade reverse, 260ms var(--ease-josent) both page-lift reverse; }
+::view-transition-new(.page-in) { animation: 260ms ease-out 120ms both page-fade, 420ms var(--ease-josent) both page-settle; }
+::view-transition-group(site-header) { animation: none; z-index: 10; }
+@keyframes page-fade { from { opacity: 0; } }
+@keyframes page-lift { to { translate: 0 -12px; } }
+@keyframes page-settle { from { translate: 0 16px; scale: 0.985; } }
+
+/* Gentle float for the hero cards. */
+@keyframes float { 50% { translate: 0 -10px; } }
+@keyframes float-tilt { 50% { translate: 0 -8px; rotate: 7deg; } }
+/* Slow drift of the light blobs behind dark sections. */
+@keyframes drift { 33% { translate: 6% 4%; } 66% { translate: -4% 6%; } }
+/* Shimmer across a gold gradient. */
+@keyframes shimmer { to { background-position: 200% center; } }
+
+/* Sections reveal as they scroll into view (scroll-driven, no JavaScript). */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 25%;
+  }
+  @keyframes reveal { from { opacity: 0; transform: translateY(28px) scale(0.98); } }
+}
+
 /* Respect "reduce motion" (spec: 03-architecture, performance rules). */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
 /* Reusable component classes (Tailwind v4: @utility so they can be composed). */
@@ -32,10 +61,10 @@ body { background: var(--color-surface); color: var(--color-ink); }
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-primary text-white hover:bg-primary-container;
+  @apply btn bg-primary text-white shadow-[0_10px_24px_-10px_rgb(98_51_188/0.7)] hover:-translate-y-0.5 hover:bg-primary-container active:translate-y-0 active:scale-[0.98];
 }
 @utility btn-ghost {
-  @apply btn bg-transparent text-primary ring-1 ring-primary/30 hover:bg-primary-fixed/50;
+  @apply btn bg-transparent text-primary ring-1 ring-primary/30 hover:bg-primary-fixed/50 active:scale-[0.98];
 }
 @utility field {
   @apply h-12 w-full rounded-xl border border-outline bg-white px-4 text-base text-ink outline-none transition
