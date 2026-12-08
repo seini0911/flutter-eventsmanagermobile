@@ -102,3 +102,18 @@ class _PressableScaleState extends State<PressableScale> {
     );
   }
 }
+
+/// Animates its size when its child changes size. With reduced motion it
+/// simply follows the child (a zero-length AnimatedSize is not allowed).
+class SmoothSize extends StatelessWidget {
+  const SmoothSize({super.key, required this.child, this.alignment = Alignment.topCenter});
+
+  final Widget child;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    if (JosentMotion.reduced(context)) return child;
+    return AnimatedSize(duration: JosentTokens.durationBase, curve: JosentTokens.ease, alignment: alignment, child: child);
+  }
+}

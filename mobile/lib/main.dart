@@ -1,39 +1,36 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:josent/core/common/bottomNavigationBar/bloc/navigation_bloc.dart';
-import 'package:josent/core/common/presentation/pages/welcome/welcome_page.dart';
-import 'package:josent/design/design.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// `flutter run --dart-define=GALLERY=true` opens the design-system gallery.
+import 'api/api_client.dart';
+import 'api/auth_api.dart';
+import 'api/token_store.dart';
+import 'app/app.dart';
+import 'design/design.dart';
+import 'features/settings/language_cubit.dart';
+
+/// `--dart-define=GALLERY=true` opens the design-system gallery.
 const showGallery = bool.fromEnvironment('GALLERY');
 
-void main() {
+/// `--dart-define=SEMANTICS=true` turns on the accessibility tree at launch,
+/// so browser tests can find controls by their labels on the web build.
+const forceSemantics = bool.fromEnvironment('SEMANTICS');
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   // The bundled fonts are under the SIL Open Font License; list them in the licences page.
   LicenseRegistry.addLicense(() async* {
     for (final font in ['Inter', 'PlusJakartaSans']) {
       yield LicenseEntryWithLineBreaks([font], await rootBundle.loadString('assets/fonts/OFL-$font.txt'));
     }
   });
-  runApp(const JosentApp());
-}
-
-class JosentApp extends StatelessWidget {
-  const JosentApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [BlocProvider(create: (_) => NavigationBloc())],
-      child: MaterialApp(
-        title: 'JOSENT',
-        debugShowCheckedModeBanner: false,
-        theme: JosentTheme.light(),
-        darkTheme: JosentTheme.dark(),
-        themeMode: ThemeMode.system,
-        home: showGallery ? const DesignGalleryPage() : const WelcomePage(),
-      ),
-    );
+  if (forceSemantics) SemanticsBinding.instance.ensureSemantics();
+  if (showGallery) {
+    return runApp(MaterialApp(theme: JosentTheme.light(), darkTheme: JosentTheme.dark(), home: const DesignGalleryPage()));
   }
+  final prefs = await SharedPreferences.getInstance();
+  final api = AuthApi(ApiClient(baseUrl: defaultApiUrl(), store: SecureSessionStore()));
+  runApp(JosentApp(api: api, language: LanguageCubit(prefs)));
 }

@@ -100,9 +100,12 @@ class JosentTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: context.text.titleSmall),
+        // The field carries the label for screen readers; the visible one is for sight only.
+        ExcludeSemantics(child: Text(label, style: context.text.titleSmall)),
         const SizedBox(height: 6),
-        TextField(
+        Semantics(
+          label: label,
+          child: TextField(
           controller: controller,
           keyboardType: keyboardType,
           autofillHints: autofillHints,
@@ -110,6 +113,7 @@ class JosentTextField extends StatelessWidget {
           onChanged: onChanged,
           style: context.text.bodyLarge,
           decoration: InputDecoration(hintText: hint, errorText: error, prefixText: prefix),
+          ),
         ),
       ],
     );
