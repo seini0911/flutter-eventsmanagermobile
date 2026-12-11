@@ -18,6 +18,8 @@ erDiagram
   USER ||--o{ EVENT : organises
   EVENT ||--o{ CO_ORGANISER : "is shared with"
   EVENT ||--o{ GUEST : invites
+  USER |o--o{ GUEST : "takes part as"
+  CITY ||--o{ EVENT : "lists public"
   GUEST ||--o{ MESSAGE : receives
   EVENT ||--o{ GIFT_CONTRIBUTION : collects
   EVENT |o--o{ BOOKING : "takes place in"
@@ -57,9 +59,10 @@ erDiagram
 
 | Entity | Key fields |
 |---|---|
-| `event` | organiser, type, title, message, parts[] (name, place, start, end), starts at (first part), status (active, cancelled) |
+| `event` | organiser, type, title, message, parts[] (name, place, start, end), starts at (first part), status (active, cancelled), visibility (private, public), city (required when public), position (optional; else the city centre), capacity (optional) |
+| `city` | slug, name, region, country, position (seeded list; distances are computed without PostGIS) |
 | `co_organiser` | event, user, rights |
-| `guest` | event, name, phone (optional, unique per event), category, table, places, invite code (unique, 12 random characters), RSVP status, places and note, responded at, checked in at |
+| `guest` | event, user (when they joined a public event themselves), name, phone (optional, unique per event), category, table, places, invite code (unique, 12 random characters), RSVP status, places and note, responded at, checked in at |
 | `message` | event, guest, channel, template, status, sent/delivered/read timestamps |
 | `gift_contribution` | event, contributor (name, masked phone), amount, payment, public or not |
 

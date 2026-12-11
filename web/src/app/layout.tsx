@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { Suspense } from "react";
+import { HeaderNav, MobileTabBar } from "@/components/nav";
+import { initials } from "@/lib/format";
+import { currentUser } from "@/lib/session";
 import "./globals.css";
 
 // The same variable fonts as the app (OFL, from google/fonts), Latin subset as woff2:
@@ -34,17 +38,30 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 JOSENT<span className="ml-0.5 inline-block size-2 -translate-y-2.5 rounded-full bg-gold" aria-hidden />
               </span>
             </Link>
-            <nav className="flex items-center gap-1 text-sm font-semibold">
-              <Link href="/compte" className="hidden whitespace-nowrap rounded-full px-4 py-2 text-ink-muted sm:inline-block transition hover:bg-primary-fixed/60 hover:text-primary">Mon compte</Link>
-              <Link href="/connexion" className="btn-primary h-10 whitespace-nowrap px-5 text-sm">Se connecter</Link>
-            </nav>
+            {/* Who is signed in is read per request; the rest of the frame is static. */}
+            <Suspense fallback={<span className="size-10" />}>
+              <SessionNav />
+            </Suspense>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20">{children}</main>
         <footer className="border-t border-black/5 py-8 text-center text-xs text-ink-muted">
           <span className="font-display font-bold text-ink">JOSENT</span> · Join, Share &amp; Enjoy Events · Cameroun · FR / EN
         </footer>
+        <Suspense fallback={null}>
+          <SessionTabs />
+        </Suspense>
       </body>
     </html>
   );
+}
+
+async function SessionNav() {
+  const user = await currentUser();
+  return <HeaderNav signedIn={user !== null} initials={typeof user === "object" && user ? initials(user.name) : ""} />;
+}
+
+/** The app's bottom bar on phones, for signed-in visitors. */
+async function SessionTabs() {
+  return (await currentUser()) ? <MobileTabBar /> : null;
 }

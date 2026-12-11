@@ -1,6 +1,6 @@
 {
   "version": "0.1",
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "completionMeaning": "How much of the section is settled. The rest is open questions or detail still to write.",
   "documents": [
     {
@@ -76,7 +76,7 @@
       "id": "R1A",
       "title": "R1 · Track A: Studio & private events",
       "status": "active",
-      "detail": "Flows 1–4 + JOSENT Control core. Flow 1 done and tested on the real API: language choice on first launch (1.0), welcome, phone and code (SMS or WhatsApp), profile (city, what the user is here for), home; animated transitions; the legacy screens are gone. Public web landing redesigned (animated, page transitions). Flows 3–4 started: events with a programme, guests with personal invitation codes, the guest page /i/<code> with RSVP (API and web), and in the Flutter app the Events tab, new event and event page with guests and invitation links; tested end to end on the real stack. Next: sending invitations (WhatsApp/SMS, scheduled), reminders, check-in, then the Studio (flow 2)."
+      "detail": "Flows 1–4 + JOSENT Control core. Flow 1 done and tested on the real API: language choice on first launch (1.0), welcome, phone and code (SMS or WhatsApp), profile (city, what the user is here for), home; animated transitions; the legacy screens are gone. Public web landing redesigned (animated, page transitions). Flows 3–4 started: events with a programme, guests with personal invitation codes, the guest page /i/<code> with RSVP (API and web), and in the Flutter app the Events tab, new event and event page with guests and invitation links; tested end to end on the real stack. Public events near you (brought forward from R3), on the app and the web: public events with a city, position and places; discovery by the phone or browser position; joining with 1 to 10 places; \"J'y participe\" with the invitations sent to my number. New look on both: floating tab bar, animated violet headers, profile. The web now has the signed-in area (Découvrir, Mes événements, event pages with guests, profile, Studio placeholder). Next: sending invitations (WhatsApp/SMS, scheduled), reminders, check-in, moderation of public listings, then the Studio (flow 2)."
     },
     {
       "id": "R1B",
@@ -141,6 +141,10 @@
     {
       "date": "2026-12-08",
       "text": "Events and guests built: programme of parts, personal invitation codes, guest page with RSVP. Data model rows for event and guest updated (message, first-part date, reply places and note; no visibility field yet)."
+    },
+    {
+      "date": "2026-12-11",
+      "text": "Public events moved into R1: city list, event visibility, city, position and capacity, guests linked to the user who joined. Discover, join and J'y participe on the app and the web; the web gains its signed-in pages and a header that knows who is signed in."
     }
   ]
 }

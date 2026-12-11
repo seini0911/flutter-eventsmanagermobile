@@ -11,6 +11,13 @@ export type Problem = components["schemas"]["Problem"];
 export type Ready = components["schemas"]["Ready"];
 export type Invitation = components["schemas"]["Invitation"];
 export type EventPart = components["schemas"]["EventPart"];
+export type EventType = components["schemas"]["EventType"];
+export type Event = components["schemas"]["Event"];
+export type Guest = components["schemas"]["Guest"];
+export type City = components["schemas"]["City"];
+export type PublicEvent = components["schemas"]["PublicEvent"];
+export type Participation = components["schemas"]["Participation"];
+export type Attendance = components["schemas"]["Attendance"];
 
 const BASE = process.env.API_INTERNAL_URL ?? "http://localhost:18080";
 
@@ -75,6 +82,12 @@ export function messageFor(err: unknown): string {
         : "Trop de tentatives. Réessayez plus tard.";
     case "event_cancelled":
       return "Cet événement a été annulé.";
+    case "event_full":
+      return "Cet événement est complet.";
+    case "guest_exists":
+      return "Ce numéro est déjà invité.";
+    case "invalid_request":
+      return "Vérifiez les informations saisies.";
     case "not_found":
       return "Invitation introuvable.";
     case "unauthorized":

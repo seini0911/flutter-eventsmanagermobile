@@ -36,6 +36,26 @@ body { background: var(--color-surface); color: var(--color-ink); }
 /* Shimmer across a gold gradient. */
 @keyframes shimmer { to { background-position: 200% center; } }
 
+/* Futuristic touches on the violet headers: a faint grid fading upwards, a
+   breathing gold dot, and a turning ring around the avatar. */
+.aurora-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to top, black, transparent 85%);
+}
+.pulse-dot { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 9999px; background: var(--color-gold); box-shadow: 0 0 8px var(--color-gold); }
+.pulse-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-gold); animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes pulse-ring { to { transform: scale(3); opacity: 0; } }
+.ring-spin { background: conic-gradient(from var(--angle, 0deg), var(--color-gold), #B48CFF, #fff, var(--color-gold)); animation: ring-spin 6s linear infinite; }
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ring-spin { to { --angle: 360deg; } }
+/* A soft glass panel on the violet backdrop. */
+@utility glass {
+  @apply rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur-sm;
+}
+
 /* Sections reveal as they scroll into view (scroll-driven, no JavaScript). */
 @supports (animation-timeline: view()) {
   .reveal {

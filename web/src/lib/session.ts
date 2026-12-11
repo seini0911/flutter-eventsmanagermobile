@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, ApiError, type Tokens, type User } from "./api";
@@ -47,7 +48,29 @@ export async function requireUser(next: string): Promise<{ user: User; token: st
   redirect(`/connexion?next=${encodeURIComponent(next)}`);
 }
 
+/**
+ * Who is signed in, for the header: the user, "stale" when only the refresh
+ * token is left (the next protected page renews it), or null.
+ * Call it inside a <Suspense> boundary.
+ */
+export const currentUser = cache(async (): Promise<User | "stale" | null> => {
+  const token = await accessToken();
+  if (token) {
+    try {
+      return await api<User>("/v1/me", { token });
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.status !== 401) return (await refreshToken()) ? "stale" : null;
+    }
+  }
+  return (await refreshToken()) ? "stale" : null;
+});
+
+/** The access token for an optional call, e.g. "am I going to this public event?". */
+export async function optionalToken() {
+  return accessToken();
+}
+
 /** Only allow same-site relative paths after sign-in (no open redirect). */
-export function safeNext(next: string | null | undefined, fallback = "/compte") {
+export function safeNext(next: string | null | undefined, fallback = "/evenements") {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
 }

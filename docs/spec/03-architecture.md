@@ -11,7 +11,7 @@
 | Files | S3-compatible object storage + CDN | Designs, exports, photos, documents |
 | Rendering | Go workers + headless Chromium (PNG/PDF) + FFmpeg (MP4) | The same output on every device |
 | Web | **Next.js** (TypeScript) | Guest pages (server-rendered and light), web Studio, institution back-office, JOSENT Control ([ADR-0004](adr/0004-web-and-mobile.md)) |
-| Mobile | **Flutter** with BLoC, go_router (animated transitions), FR/EN with gen-l10n, tokens in secure storage | Organisers, owners, providers, approvers, scanner. Android first, then iOS |
+| Mobile | **Flutter** with BLoC, go_router (animated transitions), FR/EN with gen-l10n, tokens in secure storage, approximate location (geolocator) for events near you | Organisers, owners, providers, approvers, scanner. Android first, then iOS |
 | API contract | REST + JSON, described in **OpenAPI** | TypeScript types are generated from it; the Dart client is written by hand for now |
 | Infra | Docker for every app (Compose locally and on servers), Caddy for HTTPS, GitHub Actions CI (self-hosted runner as fallback); Terraform once the cloud is chosen | Reproducible environments: dev, staging, prod |
 | Hosting | Provider-neutral until chosen: one Linux server with Docker (`infra/deploy`). Target: a cloud region in Africa (e.g. Cape Town or Johannesburg), CDN with African points of presence | Latency, and data protection rules ([Compliance](05-compliance.md)) |

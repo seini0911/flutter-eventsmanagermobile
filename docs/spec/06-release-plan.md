@@ -21,6 +21,7 @@ No fixed dates. Each release ships when it meets its exit criteria, because qual
 - Studio: template catalogue, mobile and web editors, server rendering, paid exports.
 - Events: programme, guest list, personal invitations, scheduled sending, reminders, dashboard.
 - Guest pages: invitation, RSVP, offline check-in scanner.
+- Public events near you (brought forward from R3): an event can be public, with a city, optionally the venue's position and a number of places. Anyone signed in finds those near the phone's or browser's position (else their city), and joins with 1 to 10 places. "J'y participe" lists the events joined and the invitations sent to the user's number. One account both organises and takes part. Moderation of public listings is still to define.
 - Gift pot: **only after** the payout routing for organisers is confirmed with the aggregators.
 - JOSENT Control core: overview, users, payments, support, infrastructure, security, KYC, settings, audit (8.x).
 - **Exit:**
@@ -45,7 +46,7 @@ No fixed dates. Each release ships when it meets its exit criteria, because qual
 
 ## R3: Public events and institutions at scale
 
-- Public events, ticketing and artists' broadcasting.
+- Ticketing and artists' broadcasting (public listings arrived in R1).
 - Ministry of Tourism use cases: event calendar and listings.
 - More councils onboarded from configuration templates.
 - Other countries through country settings (currency, operators, taxes, legal texts).
