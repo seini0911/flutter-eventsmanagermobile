@@ -38,7 +38,7 @@ Future<LanguageCubit> launch(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   SharedPreferences.setMockInitialValues(prefs);
   final language = LanguageCubit(await SharedPreferences.getInstance());
-  await tester.pumpWidget(JosentApp(api: api.api, language: language));
+  await tester.pumpWidget(JosentApp(api: api.api, language: language, location: api.location));
   if (reduceMotion) {
     await settle(tester);
   } else {

@@ -6,6 +6,7 @@ import 'package:josent/api/api_client.dart';
 import 'package:josent/api/auth_api.dart';
 import 'package:josent/api/models.dart';
 import 'package:josent/api/token_store.dart';
+import 'package:josent/features/discover/location.dart';
 
 /// A small in-memory JOSENT API: enough of identity for the sign-in flow.
 /// The code is always [code]; tokens rotate on every refresh.
@@ -32,6 +33,100 @@ class FakeApi {
   /// Events and their guests, as the server would keep them.
   final events = <Map<String, dynamic>>[];
   final guests = <String, List<Map<String, dynamic>>>{};
+
+  /// The device's position: Akwa, Douala, unless a test says otherwise.
+  final location = FakeLocation();
+
+  /// Cities events can be listed in.
+  final cities = <Map<String, dynamic>>[
+    {'slug': 'douala', 'name': 'Douala', 'region': 'Littoral', 'lat': 4.0511, 'lng': 9.7679},
+    {'slug': 'kribi', 'name': 'Kribi', 'region': 'Sud', 'lat': 2.9395, 'lng': 9.91},
+    {'slug': 'yaounde', 'name': 'Yaoundé', 'region': 'Centre', 'lat': 3.848, 'lng': 11.5021},
+  ];
+
+  /// Other people's public events, in the order discover returns them.
+  final publicEvents = <Map<String, dynamic>>[];
+
+  /// My place at public events, by event id.
+  final attendance = <String, Map<String, dynamic>>{};
+
+  /// Private invitations sent to my number, by invite code.
+  final invitations = <String, Map<String, dynamic>>{};
+
+  /// The query of the last discover call.
+  Map<String, String>? lastDiscover;
+
+  /// Adds someone else's public event.
+  void addPublicEvent(String id, String title, {String type = 'other', String city = 'douala', double? km, int? capacity, int going = 0}) {
+    final c = cities.firstWhere((x) => x['slug'] == city);
+    publicEvents.add({
+      'id': id, 'type': type, 'title': title, 'message': 'Venez nombreux !', 'status': 'active',
+      'parts': [{'name': 'Concert', 'place': 'Esplanade', 'starts_at': '2027-01-16T18:00:00Z'}], 'starts_at': '2027-01-16T18:00:00Z',
+      'city': {'slug': c['slug'], 'name': c['name']}, 'lat': c['lat'], 'lng': c['lng'], 'distance_km': km, 'host': 'Awa',
+      'going': going, 'capacity': capacity, 'spots_left': capacity == null ? null : capacity - going,
+    });
+  }
+
+  /// A private invitation to my number from someone else.
+  void addInvitation(String code, String title, {int places = 2}) {
+    invitations[code] = {
+      'event': {
+        'id': 'p-$code', 'type': 'wedding', 'title': title, 'message': 'Nous serions heureux de vous compter parmi nous.', 'status': 'active',
+        'parts': [{'name': 'Réception', 'place': 'Hôtel Akwa Palace', 'starts_at': '2027-02-20T18:00:00Z'}], 'host': 'Junior',
+        'starts_at': '2027-02-20T18:00:00Z', 'visibility': 'private', 'city': null,
+      },
+      'guest': {'name': 'Brenda', 'places': places, 'table': '7', 'rsvp_status': 'pending', 'rsvp_places': 0, 'rsvp_note': ''},
+    };
+  }
+
+  http.Response? _discover(String method, List<String> seg, Map<String, dynamic> body, Map<String, String> query, bool authed) {
+    Map<String, dynamic>? find(String id) => publicEvents.where((e) => e['id'] == id).firstOrNull;
+    switch ((method, seg)) {
+      case ('GET', []):
+        lastDiscover = query;
+        final q = (query['q'] ?? '').toLowerCase();
+        return _json(200, [
+          for (final e in publicEvents)
+            if (q.isEmpty || (e['title'] as String).toLowerCase().contains(q)) if (query['type'] == null || e['type'] == query['type']) e,
+        ]);
+      case ('GET', [final id]):
+        final e = find(id);
+        return e == null ? _problem(404, 'not_found') : _json(200, e);
+      case ('POST', [final id, final action]):
+        if (!authed) return _problem(401, 'unauthorized');
+        final e = find(id);
+        if (e == null) return _problem(404, 'not_found');
+        final before = attendance[id]?['rsvp_status'] == 'attending' ? attendance[id]!['rsvp_places'] as int : 0;
+        final places = action == 'join' ? body['places'] as int : 0;
+        final cap = e['capacity'] as int?;
+        if (cap != null && (e['going'] as int) - before + places > cap) return _problem(409, 'event_full');
+        attendance[id] = {'invite_code': 'pub${id}code1', 'rsvp_status': action == 'join' ? 'attending' : 'declined', 'rsvp_places': places};
+        e['going'] = (e['going'] as int) - before + places;
+        if (cap != null) e['spots_left'] = cap - (e['going'] as int);
+        return _json(200, attendance[id]!);
+    }
+    return null;
+  }
+
+  List<Map<String, dynamic>> _participations() => [
+    for (final MapEntry(key: id, value: a) in attendance.entries)
+      {
+        ...a,
+        'places': a['rsvp_places'],
+        'event': {
+          for (final k in ['id', 'type', 'title', 'parts', 'starts_at', 'status', 'city', 'host']) k: publicEvents.firstWhere((e) => e['id'] == id)[k],
+          'visibility': 'public',
+        },
+      },
+    for (final MapEntry(key: code, value: inv) in invitations.entries)
+      {
+        'invite_code': code,
+        'rsvp_status': inv['guest']['rsvp_status'],
+        'rsvp_places': inv['guest']['rsvp_places'],
+        'places': inv['guest']['places'],
+        'event': inv['event'],
+      },
+  ];
 
   /// Starts signed in as an onboarded user, as after a previous launch.
   Future<void> signIn({String name = 'Brenda Ngo'}) async {
@@ -80,6 +175,9 @@ class FakeApi {
         final e = {
           'id': 'e${events.length + 1}', 'type': body['type'], 'title': (body['title'] as String).trim(), 'message': body['message'] ?? '',
           'parts': parts, 'starts_at': parts.first['starts_at'], 'status': 'active', 'created_at': '2026-12-08T10:00:00Z',
+          'visibility': body['visibility'] ?? 'private',
+          'city': body['city'] == null ? null : {'slug': body['city'], 'name': cities.firstWhere((c) => c['slug'] == body['city'])['name']},
+          'lat': body['lat'], 'lng': body['lng'], 'capacity': body['capacity'],
         };
         events.insert(0, e);
         guests[e['id'] as String] = [];
@@ -140,7 +238,26 @@ class FakeApi {
       final seg = r.url.pathSegments.skip(2).toList();
       return _events(r.method, seg, body) ?? _problem(404, 'not_found');
     }
+    if (r.url.path.startsWith('/v1/discover')) {
+      return _discover(r.method, r.url.pathSegments.skip(2).toList(), body, r.url.queryParameters, authed) ?? _problem(404, 'not_found');
+    }
+    if (r.url.path.startsWith('/v1/invitations/')) {
+      final seg = r.url.pathSegments.skip(2).toList();
+      final inv = invitations[seg.first];
+      if (inv == null) return _problem(404, 'not_found');
+      if (r.method == 'POST') {
+        final g = inv['guest'] as Map<String, dynamic>;
+        g['rsvp_status'] = body['status'];
+        g['rsvp_places'] = body['status'] == 'attending' ? body['places'] : 0;
+      }
+      return _json(200, {'event': inv['event'], 'guest': inv['guest']});
+    }
     switch ((r.method, r.url.path)) {
+      case ('GET', '/v1/cities'):
+        return _json(200, cities);
+      case ('GET', '/v1/participations'):
+        if (!authed) return _problem(401, 'unauthorized');
+        return _json(200, _participations());
       case ('POST', '/v1/auth/otp/request'):
         // Like the server: local Cameroon numbers get +237.
         final raw = (body['phone'] as String).replaceAll(' ', '');
@@ -177,4 +294,20 @@ class FakeApi {
 
   /// Expires the access token: the next authenticated call must refresh.
   void expireAccess() => validAccess = 'expired';
+}
+
+/// A device position for tests; [result] decides what it answers.
+class FakeLocation implements LocationSource {
+  LocationResult result = const LocationResult.found((lat: 4.05, lng: 9.70));
+  int asked = 0;
+  int settingsOpened = 0;
+
+  @override
+  Future<LocationResult> current() async {
+    asked++;
+    return result;
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }

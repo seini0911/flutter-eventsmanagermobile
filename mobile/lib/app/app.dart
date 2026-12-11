@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../api/auth_api.dart';
 import '../api/events_api.dart';
+import '../features/discover/discover_cubit.dart';
+import '../features/discover/location.dart';
 import '../features/events/events_cubit.dart';
+import '../features/events/participations_cubit.dart';
 import '../design/design.dart';
 import '../features/auth/auth_bloc.dart';
 import '../features/auth/sign_in_cubit.dart';
@@ -16,13 +19,16 @@ import 'router.dart';
 /// The app: language, session and sign-in state above a router that sends
 /// the user where they belong (see [redirectFor]).
 class JosentApp extends StatefulWidget {
-  const JosentApp({super.key, required this.api, required this.language, this.events});
+  const JosentApp({super.key, required this.api, required this.language, this.events, this.location = const DeviceLocation()});
 
   final AuthApi api;
 
   /// Defaults to the events API on the same connection as [api].
   final EventsApi? events;
   final LanguageCubit language;
+
+  /// Where the user is, for "events near me".
+  final LocationSource location;
 
   @override
   State<JosentApp> createState() => _JosentAppState();
@@ -33,6 +39,8 @@ class _JosentAppState extends State<JosentApp> {
   late final SignInCubit _signIn = SignInCubit(widget.api);
   late final EventsApi _eventsApi = widget.events ?? EventsApi(widget.api.client);
   late final EventsCubit _events = EventsCubit(_eventsApi);
+  late final ParticipationsCubit _participations = ParticipationsCubit(_eventsApi);
+  late final DiscoverCubit _discover = DiscoverCubit(_eventsApi, widget.location);
   late final GoRouter _router = buildRouter(language: widget.language, auth: _auth, signIn: _signIn);
 
   @override
@@ -40,6 +48,8 @@ class _JosentAppState extends State<JosentApp> {
     _router.dispose();
     _signIn.close();
     _events.close();
+    _participations.close();
+    _discover.close();
     _auth.close();
     super.dispose();
   }
@@ -54,6 +64,8 @@ class _JosentAppState extends State<JosentApp> {
           BlocProvider.value(value: _auth),
           BlocProvider.value(value: _signIn),
           BlocProvider.value(value: _events),
+          BlocProvider.value(value: _participations),
+          BlocProvider.value(value: _discover),
         ],
         child: BlocBuilder<LanguageCubit, String?>(
           builder: (context, language) => MaterialApp.router(
@@ -112,7 +124,11 @@ class _LanguageSync extends StatelessWidget {
         // One user's events never show to the next one on this device.
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (a, b) => a.user?.id != b.user?.id,
-          listener: (context, _) => context.read<EventsCubit>().reset(),
+          listener: (context, _) {
+            context.read<EventsCubit>().reset();
+            context.read<ParticipationsCubit>().reset();
+            context.read<DiscoverCubit>().reset();
+          },
         ),
       ],
       child: child,

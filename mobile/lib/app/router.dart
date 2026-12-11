@@ -11,6 +11,9 @@ import '../features/auth/sign_in_cubit.dart';
 import '../features/auth/welcome_page.dart';
 import '../api/events_api.dart';
 import '../features/events/event_page.dart';
+import '../features/discover/discover_page.dart';
+import '../features/discover/invitation_page.dart';
+import '../features/discover/public_event_page.dart';
 import '../features/events/new_event_page.dart';
 import '../features/home/home_shell.dart';
 import '../features/onboarding/onboarding_page.dart';
@@ -32,6 +35,14 @@ abstract final class Routes {
   static const profile = '/profile';
   static const newEvent = '/events/new';
   static String event(String id) => '/events/$id';
+  static const discover = '/home/discover';
+  static String discoverEvent(String id) => '/home/discover/$id';
+
+  /// A public event I joined, opened from the Events tab.
+  static String attendingEvent(String id) => '/events/going/$id';
+
+  /// A private invitation to my number, opened from the Events tab.
+  static String invitation(String code) => '/events/invitation/$code';
 
   static const tabs = [home, studio, events, venues, profile];
   static const signedOutOnly = [welcome, phone, code];
@@ -94,8 +105,16 @@ GoRouter buildRouter({required LanguageCubit language, required AuthBloc auth, r
                 path: path,
                 pageBuilder: (c, s) => NoTransitionPage(key: s.pageKey, child: tabPage(tab)),
                 routes: [
+                  if (tab == HomeTab.home)
+                    GoRoute(
+                      path: 'discover',
+                      pageBuilder: (c, s) => motionPage(s, const DiscoverPage()),
+                      routes: [GoRoute(path: ':id', pageBuilder: (c, s) => motionPage(s, _publicEvent(s)))],
+                    ),
                   if (tab == HomeTab.events) ...[
                     GoRoute(path: 'new', pageBuilder: (c, s) => motionPage(s, const NewEventPage())),
+                    GoRoute(path: 'going/:id', pageBuilder: (c, s) => motionPage(s, _publicEvent(s))),
+                    GoRoute(path: 'invitation/:code', pageBuilder: (c, s) => motionPage(s, InvitationPage(code: s.pathParameters['code']!))),
                     GoRoute(
                       path: ':id',
                       pageBuilder: (c, s) => motionPage(s, EventPage(id: s.pathParameters['id']!, initial: s.extra is Event ? s.extra! as Event : null)),
@@ -109,6 +128,9 @@ GoRouter buildRouter({required LanguageCubit language, required AuthBloc auth, r
     ],
   );
 }
+
+Widget _publicEvent(GoRouterState s) =>
+    PublicEventPage(id: s.pathParameters['id']!, initial: s.extra is PublicEvent ? s.extra! as PublicEvent : null);
 
 /// Tells the router to re-check redirects when any of the blocs changes.
 class _StreamsListenable extends ChangeNotifier {

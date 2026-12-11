@@ -26,6 +26,7 @@ String eventsErrorText(L10n t, ApiException e) => switch (e.code) {
   'guest_exists' => t.guestExists,
   'invalid_request' => e.message.isNotEmpty ? e.message : t.errorGeneric,
   'event_cancelled' => t.eventCancelledBanner,
+  'event_full' => t.eventFull,
   _ => t.errorGeneric,
 };
 

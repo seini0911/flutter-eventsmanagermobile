@@ -7,6 +7,9 @@ import '../../app/router.dart';
 import '../../design/design.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../auth/auth_bloc.dart';
+import '../discover/discover_cubit.dart';
+import '../discover/discover_page.dart';
+import '../events/events_cubit.dart' show LoadStatus;
 import '../onboarding/onboarding_page.dart' show initialsOf;
 
 /// Screen 1.5, the organiser's home. Events are not built yet, so the hero
@@ -139,6 +142,8 @@ class HomePage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: JosentTokens.space2xl),
+                const RiseIn(delay: Duration(milliseconds: 380), child: _NearYou()),
+                const SizedBox(height: JosentTokens.space2xl),
                 RiseIn(delay: const Duration(milliseconds: 420), child: Text(t.todoTitle, style: context.text.titleLarge)),
                 const SizedBox(height: JosentTokens.spaceMd),
                 RiseIn(
@@ -191,6 +196,76 @@ class _QuickAction extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Près de vous": a few public events around the user, and a way to see all.
+class _NearYou extends StatefulWidget {
+  const _NearYou();
+
+  @override
+  State<_NearYou> createState() => _NearYouState();
+}
+
+class _NearYouState extends State<_NearYou> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<DiscoverCubit>().load(profileCity: context.read<AuthBloc>().state.user?.city ?? '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final s = context.watch<DiscoverCubit>().state;
+    final events = s.events.take(8).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Semantics(header: true, container: true, child: Text(t.discoverNear, style: context.text.titleLarge))),
+            TextButton.icon(
+              onPressed: () => context.push(Routes.discover),
+              icon: const Icon(Icons.travel_explore_rounded, size: 18),
+              label: Text(events.isEmpty ? t.homeDiscover : t.seeAll),
+            ),
+          ],
+        ),
+        const SizedBox(height: JosentTokens.spaceSm),
+        if (s.status != LoadStatus.loading && events.isEmpty)
+          JosentCard(
+            onTap: () => context.push(Routes.discover),
+            child: Row(
+              children: [
+                Icon(Icons.radar_rounded, color: context.colors.primary),
+                const SizedBox(width: JosentTokens.spaceMd),
+                Expanded(child: Text(t.homeNearEmpty, style: context.text.bodyMedium?.copyWith(color: context.josent.inkMuted))),
+              ],
+            ),
+          )
+        else
+          SizedBox(
+            height: 232,
+            child: s.status == LoadStatus.loading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    itemCount: events.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: JosentTokens.spaceMd),
+                    itemBuilder: (context, i) => SizedBox(
+                      width: 250,
+                      child: PublicEventCard(
+                        event: events[i],
+                        compact: true,
+                        onTap: () => context.push(Routes.discoverEvent(events[i].id), extra: events[i]),
+                      ),
+                    ),
+                  ),
+          ),
+      ],
     );
   }
 }

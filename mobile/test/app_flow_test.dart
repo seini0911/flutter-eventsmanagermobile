@@ -84,7 +84,12 @@ void main() {
     // Profile: switching to French changes the app and the account's language.
     await tapText(tester, 'Profile');
     expect(find.text('+237 6 77 45 12 89'), findsOneWidget);
+    // The preferences, then signing out, are further down the page.
+    await tester.ensureVisible(find.text('FR'));
+    await settle(tester);
     await tapText(tester, 'FR');
+    await tester.ensureVisible(find.text('Se déconnecter'));
+    await settle(tester);
     expect(find.text('Se déconnecter'), findsOneWidget);
     expect(f.user!['language'], 'fr');
     expect(language.state, 'fr');

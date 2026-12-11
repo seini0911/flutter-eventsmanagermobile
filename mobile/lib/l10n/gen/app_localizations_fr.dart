@@ -242,7 +242,7 @@ class L10nFr extends L10n {
   String get tabEvents => 'Événements';
 
   @override
-  String get tabVenues => 'Salles & Prestataires';
+  String get tabVenues => 'Salles';
 
   @override
   String get tabProfile => 'Profil';
@@ -500,4 +500,275 @@ class L10nFr extends L10n {
 
   @override
   String get eventCancelledBanner => 'Cet événement est annulé.';
+
+  @override
+  String get tabVenuesFull => 'Salles et prestataires';
+
+  @override
+  String get eventsEyebrow => 'Votre espace';
+
+  @override
+  String get eventsSubtitle => 'Organisez, invitez, suivez les réponses.';
+
+  @override
+  String get eventsStatUpcoming => 'À venir';
+
+  @override
+  String get eventsStatGuests => 'Invités';
+
+  @override
+  String get eventsStatConfirmed => 'Confirmés';
+
+  @override
+  String get eventsTabOrganising => 'J\'organise';
+
+  @override
+  String get eventsTabAttending => 'J\'y participe';
+
+  @override
+  String get attendingEmptyTitle => 'Aucune participation pour l\'instant';
+
+  @override
+  String get attendingEmptyBody =>
+      'Les événements publics que vous rejoignez et les invitations envoyées à votre numéro apparaissent ici.';
+
+  @override
+  String byHost(String name) {
+    return 'Par $name';
+  }
+
+  @override
+  String get badgePublic => 'Public';
+
+  @override
+  String get badgePrivate => 'Privé';
+
+  @override
+  String get badgeInvitation => 'Invitation';
+
+  @override
+  String get discoverEyebrow => 'Découvrir';
+
+  @override
+  String get discoverTitle => 'Événements près de vous';
+
+  @override
+  String get discoverFromDevice => 'Autour de votre position';
+
+  @override
+  String discoverFromCity(String city) {
+    return 'Autour de $city';
+  }
+
+  @override
+  String get discoverEverywhere => 'Partout au Cameroun';
+
+  @override
+  String get discoverSearchHint => 'Rechercher un événement, une ville…';
+
+  @override
+  String get discoverUseLocation => 'Utiliser ma position';
+
+  @override
+  String get discoverLocationOff =>
+      'Activez la localisation pour voir ce qui se passe autour de vous.';
+
+  @override
+  String get discoverLocationDenied =>
+      'Autorisez la localisation dans les réglages pour voir ce qui se passe autour de vous.';
+
+  @override
+  String get discoverOpenSettings => 'Réglages';
+
+  @override
+  String get discoverAllTypes => 'Tout';
+
+  @override
+  String get discoverNear => 'Près de vous';
+
+  @override
+  String get discoverElsewhere => 'Ailleurs au Cameroun';
+
+  @override
+  String get discoverEmptyTitle => 'Rien de prévu pour l\'instant';
+
+  @override
+  String get discoverEmptyBody =>
+      'Aucun événement public ne correspond. Créez le vôtre et rendez-le public !';
+
+  @override
+  String get discoverLoadError => 'Impossible de charger les événements.';
+
+  @override
+  String distanceKm(String km) {
+    return 'à $km km';
+  }
+
+  @override
+  String get distanceClose => 'tout près';
+
+  @override
+  String goingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+      zero: 'Soyez le premier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places restantes',
+      one: '1 place restante',
+      zero: 'Complet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeAll => 'Tout voir';
+
+  @override
+  String get homeNearEmpty =>
+      'Aucun événement public autour de vous pour l\'instant.';
+
+  @override
+  String get homeDiscover => 'Explorer';
+
+  @override
+  String get joinCta => 'Je participe';
+
+  @override
+  String get joinTitle => 'Combien serez-vous ?';
+
+  @override
+  String get joinConfirm => 'Confirmer';
+
+  @override
+  String get joinedTitle => 'Vous participez';
+
+  @override
+  String joinedPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places réservées',
+      one: '1 place réservée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinChange => 'Modifier';
+
+  @override
+  String get leaveCta => 'Je ne viens plus';
+
+  @override
+  String get eventFull => 'Cet événement est complet.';
+
+  @override
+  String get eventAbout => 'Le mot des organisateurs';
+
+  @override
+  String get decreasePlaces => 'Une place de moins';
+
+  @override
+  String get increasePlaces => 'Une place de plus';
+
+  @override
+  String get invitationTitle => 'Votre invitation';
+
+  @override
+  String invitationFor(String name) {
+    return 'Pour $name';
+  }
+
+  @override
+  String invitationTable(String table) {
+    return 'Table $table';
+  }
+
+  @override
+  String get replyAttending => 'Je serai là';
+
+  @override
+  String get replyDeclined => 'Je ne pourrai pas';
+
+  @override
+  String get replySaved => 'Réponse enregistrée.';
+
+  @override
+  String get visibilityTitle => 'Qui peut le voir ?';
+
+  @override
+  String get visibilityPrivate => 'Privé';
+
+  @override
+  String get visibilityPrivateBody =>
+      'Seuls vos invités reçoivent l\'invitation.';
+
+  @override
+  String get visibilityPublic => 'Public';
+
+  @override
+  String get visibilityPublicBody =>
+      'Proposé aux gens près de la ville choisie ; chacun peut s\'inscrire.';
+
+  @override
+  String get eventCity => 'Ville';
+
+  @override
+  String get eventCityRequired => 'Choisissez la ville de l\'événement.';
+
+  @override
+  String get eventAtVenue => 'Je suis sur le lieu : utiliser ma position';
+
+  @override
+  String get eventAtVenueSet => 'Position du lieu enregistrée';
+
+  @override
+  String get eventAtVenueFailed => 'Position introuvable. La ville suffira.';
+
+  @override
+  String get eventCapacity => 'Nombre de places (facultatif)';
+
+  @override
+  String get eventCapacityHint => 'Ex. 200';
+
+  @override
+  String get eventCapacityInvalid => 'Entrez un nombre entre 1 et 100 000.';
+
+  @override
+  String get profileEyebrow => 'Mon profil';
+
+  @override
+  String get profileStatOrganised => 'Organisés';
+
+  @override
+  String get profileStatAttending => 'Participations';
+
+  @override
+  String get profilePreferences => 'Préférences';
+
+  @override
+  String get profileShortcuts => 'Raccourcis';
+
+  @override
+  String get profileMyEvents => 'Mes événements';
+
+  @override
+  String get profileDiscover => 'Découvrir près de moi';
+
+  @override
+  String get profileAccount => 'Compte';
+
+  @override
+  String get profileTheme => 'Apparence';
 }

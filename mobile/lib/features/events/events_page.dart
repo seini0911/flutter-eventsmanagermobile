@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../api/events_api.dart';
 import '../../app/router.dart';
+import '../../app/aurora.dart';
 import '../../design/design.dart';
+import '../discover/look.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'events_cubit.dart';
 import 'format.dart';
+import 'participations_cubit.dart';
 
-/// The Events tab: the organiser's events, soonest first.
+/// The Events tab: the events I organise, and those I attend.
 class EventsPage extends StatefulWidget {
   const EventsPage({super.key});
 
@@ -18,87 +21,239 @@ class EventsPage extends StatefulWidget {
 }
 
 class _EventsPageState extends State<EventsPage> {
+  int _tab = 0;
+
   @override
   void initState() {
     super.initState();
     context.read<EventsCubit>().load();
+    context.read<ParticipationsCubit>().load();
   }
+
+  Future<void> _refresh() => Future.wait([context.read<EventsCubit>().load(), context.read<ParticipationsCubit>().load()]);
 
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final state = context.watch<EventsCubit>().state;
+    final attending = context.watch<ParticipationsCubit>().state;
     final hasEvents = state.status == LoadStatus.ready && state.events.isNotEmpty;
+    final soon = DateTime.now().subtract(const Duration(days: 1));
+    final upcoming = state.events.where((e) => !e.cancelled && (e.startsAt?.isAfter(soon) ?? false)).length;
+    final guests = state.events.fold(0, (n, e) => n + e.stats.guests);
+    final confirmed = state.events.fold(0, (n, e) => n + e.stats.attendingPlaces);
     return Scaffold(
       // Scaffold animates the button in when the first event appears.
-      floatingActionButton: hasEvents
+      floatingActionButton: _tab == 0 && hasEvents
           ? FloatingActionButton.extended(
               onPressed: () => context.push(Routes.newEvent),
               icon: const Icon(Icons.add_rounded),
               label: Text(t.eventsNew),
             )
           : null,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: context.read<EventsCubit>().load,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(JosentTokens.spaceXl, JosentTokens.spaceXl, JosentTokens.spaceXl, JosentTokens.spaceLg),
-                sliver: SliverToBoxAdapter(
-                  child: Semantics(header: true, container: true, child: Text(t.eventsTitle, style: context.text.headlineMedium)),
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              child: AuroraHeader(
+                eyebrow: t.eventsEyebrow,
+                title: t.eventsTitle,
+                subtitle: t.eventsSubtitle,
+                trailing: GlassIconButton(icon: Icons.travel_explore_rounded, tooltip: t.discoverTitle, onPressed: () => context.go(Routes.discover)),
+                bottom: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GlassStat(value: '$upcoming', label: t.eventsStatUpcoming),
+                        ),
+                        const SizedBox(width: JosentTokens.spaceSm),
+                        Expanded(
+                          child: GlassStat(value: '$guests', label: t.eventsStatGuests),
+                        ),
+                        const SizedBox(width: JosentTokens.spaceSm),
+                        Expanded(
+                          child: GlassStat(value: '$confirmed', label: t.eventsStatConfirmed, accent: true),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: JosentTokens.spaceLg),
+                    GlassSegmented(
+                      labels: [t.eventsTabOrganising, t.eventsTabAttending],
+                      selected: _tab,
+                      onSelected: (i) => setState(() => _tab = i),
+                    ),
+                  ],
                 ),
               ),
-              ...switch (state.status) {
-                LoadStatus.loading => [
-                  SliverList.list(children: [for (var i = 0; i < 3; i++) const _CardSkeleton()]),
-                ],
-                LoadStatus.failed => [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: EmptyState(
-                        icon: Icons.cloud_off_rounded,
-                        title: t.eventsLoadError,
-                        message: state.error == null ? null : eventsErrorText(t, state.error!),
-                        action: JosentButton(label: t.retry, icon: Icons.refresh_rounded, onPressed: context.read<EventsCubit>().load),
-                      ),
-                    ),
-                  ),
-                ],
-                LoadStatus.ready when state.events.isEmpty => [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: RiseIn(
-                        child: EmptyState(
-                          icon: Icons.celebration_outlined,
-                          title: t.eventsEmptyTitle,
-                          message: t.eventsEmptyBody,
-                          action: JosentButton(label: t.eventsNew, icon: Icons.add_rounded, onPressed: () => context.push(Routes.newEvent)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                LoadStatus.ready => [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(JosentTokens.spaceLg, 0, JosentTokens.spaceLg, 96),
-                    sliver: SliverList.builder(
-                      itemCount: state.events.length,
-                      itemBuilder: (context, i) => RiseIn(
-                        key: ValueKey(state.events[i].id),
-                        delay: Duration(milliseconds: 50 * (i < 6 ? i : 6)),
-                        child: EventCard(event: state.events[i]),
-                      ),
-                    ),
-                  ),
-                ],
-              },
-            ],
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: JosentTokens.spaceLg)),
+            if (_tab == 0) ..._organising(context, state) else ..._attending(context, attending),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _organising(BuildContext context, EventsState state) {
+    final t = L10n.of(context);
+    return switch (state.status) {
+      LoadStatus.loading => [
+        SliverList.list(children: [for (var i = 0; i < 3; i++) const _CardSkeleton()]),
+      ],
+      LoadStatus.failed => [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: t.eventsLoadError,
+              message: state.error == null ? null : eventsErrorText(t, state.error!),
+              action: JosentButton(label: t.retry, icon: Icons.refresh_rounded, onPressed: context.read<EventsCubit>().load),
+            ),
           ),
         ),
+      ],
+      LoadStatus.ready when state.events.isEmpty => [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: RiseIn(
+              child: EmptyState(
+                icon: Icons.celebration_outlined,
+                title: t.eventsEmptyTitle,
+                message: t.eventsEmptyBody,
+                action: JosentButton(label: t.eventsNew, icon: Icons.add_rounded, onPressed: () => context.push(Routes.newEvent)),
+              ),
+            ),
+          ),
+        ),
+      ],
+      LoadStatus.ready => [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(JosentTokens.spaceLg, 0, JosentTokens.spaceLg, 96),
+          sliver: SliverList.builder(
+            itemCount: state.events.length,
+            itemBuilder: (context, i) => RiseIn(
+              key: ValueKey(state.events[i].id),
+              delay: Duration(milliseconds: 50 * (i < 6 ? i : 6)),
+              child: EventCard(event: state.events[i]),
+            ),
+          ),
+        ),
+      ],
+    };
+  }
+
+  List<Widget> _attending(BuildContext context, ParticipationsState state) {
+    final t = L10n.of(context);
+    return switch (state.status) {
+      LoadStatus.loading => [
+        SliverList.list(children: [for (var i = 0; i < 2; i++) const _CardSkeleton()]),
+      ],
+      LoadStatus.failed => [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: EmptyState(
+              icon: Icons.cloud_off_rounded,
+              title: t.eventsLoadError,
+              message: state.error == null ? null : eventsErrorText(t, state.error!),
+              action: JosentButton(label: t.retry, icon: Icons.refresh_rounded, onPressed: context.read<ParticipationsCubit>().load),
+            ),
+          ),
+        ),
+      ],
+      LoadStatus.ready when state.items.isEmpty => [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: RiseIn(
+              child: EmptyState(
+                icon: Icons.confirmation_number_outlined,
+                title: t.attendingEmptyTitle,
+                message: t.attendingEmptyBody,
+                action: JosentButton(label: t.profileDiscover, icon: Icons.travel_explore_rounded, onPressed: () => context.go(Routes.discover)),
+              ),
+            ),
+          ),
+        ),
+      ],
+      LoadStatus.ready => [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(JosentTokens.spaceLg, 0, JosentTokens.spaceLg, 32),
+          sliver: SliverList.builder(
+            itemCount: state.items.length,
+            itemBuilder: (context, i) => RiseIn(
+              key: ValueKey(state.items[i].inviteCode),
+              delay: Duration(milliseconds: 50 * (i < 6 ? i : 6)),
+              child: ParticipationCard(item: state.items[i]),
+            ),
+          ),
+        ),
+      ],
+    };
+  }
+}
+
+/// An event I attend: its kind, title, host and my reply.
+class ParticipationCard extends StatelessWidget {
+  const ParticipationCard({super.key, required this.item});
+
+  final Participation item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final start = item.startsAt;
+    return JosentCard(
+      onTap: () => context.push(item.isPublic ? Routes.attendingEvent(item.eventId) : Routes.invitation(item.inviteCode)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 58,
+            height: 64,
+            child: TypeCover(type: item.type, height: 64, radius: JosentTokens.radiusLg, iconSize: 24),
+          ),
+          const SizedBox(width: JosentTokens.spaceLg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: JosentTokens.spaceSm,
+                  runSpacing: JosentTokens.spaceXs,
+                  children: [
+                    StatusPill(item.isPublic ? t.badgePublic : t.badgeInvitation, tone: PillTone.primary),
+                    StatusPill(
+                      item.cancelled ? t.eventCancelled : rsvpLabel(t, item.rsvp),
+                      tone: item.cancelled
+                          ? PillTone.danger
+                          : switch (item.rsvp) {
+                              RsvpStatus.attending => PillTone.success,
+                              RsvpStatus.declined => PillTone.danger,
+                              RsvpStatus.pending => PillTone.warning,
+                            },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: JosentTokens.spaceSm),
+                Text(item.title, style: context.text.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                Text(
+                  [if (start != null) shortWhen(start, locale), t.byHost(item.host), if (item.city != null) item.city!.name].join(' · '),
+                  style: context.text.bodySmall?.copyWith(color: context.josent.inkMuted),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -132,6 +287,7 @@ class EventCard extends StatelessWidget {
                   runSpacing: JosentTokens.spaceXs,
                   children: [
                     StatusPill(typeLabel(t, event.type), tone: PillTone.primary),
+                    if (event.isPublic) StatusPill([t.badgePublic, if (event.city != null) event.city!.name].join(' · '), tone: PillTone.success),
                     if (event.cancelled) StatusPill(t.eventCancelled, tone: PillTone.danger),
                   ],
                 ),

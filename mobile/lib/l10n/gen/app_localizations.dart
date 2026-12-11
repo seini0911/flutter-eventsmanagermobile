@@ -526,7 +526,7 @@ abstract class L10n {
   /// No description provided for @tabVenues.
   ///
   /// In fr, this message translates to:
-  /// **'Salles & Prestataires'**
+  /// **'Salles'**
   String get tabVenues;
 
   /// No description provided for @tabProfile.
@@ -936,6 +936,462 @@ abstract class L10n {
   /// In fr, this message translates to:
   /// **'Cet événement est annulé.'**
   String get eventCancelledBanner;
+
+  /// No description provided for @tabVenuesFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salles et prestataires'**
+  String get tabVenuesFull;
+
+  /// No description provided for @eventsEyebrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre espace'**
+  String get eventsEyebrow;
+
+  /// No description provided for @eventsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisez, invitez, suivez les réponses.'**
+  String get eventsSubtitle;
+
+  /// No description provided for @eventsStatUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get eventsStatUpcoming;
+
+  /// No description provided for @eventsStatGuests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invités'**
+  String get eventsStatGuests;
+
+  /// No description provided for @eventsStatConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmés'**
+  String get eventsStatConfirmed;
+
+  /// No description provided for @eventsTabOrganising.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'organise'**
+  String get eventsTabOrganising;
+
+  /// No description provided for @eventsTabAttending.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'y participe'**
+  String get eventsTabAttending;
+
+  /// No description provided for @attendingEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune participation pour l\'instant'**
+  String get attendingEmptyTitle;
+
+  /// No description provided for @attendingEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les événements publics que vous rejoignez et les invitations envoyées à votre numéro apparaissent ici.'**
+  String get attendingEmptyBody;
+
+  /// No description provided for @byHost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par {name}'**
+  String byHost(String name);
+
+  /// No description provided for @badgePublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Public'**
+  String get badgePublic;
+
+  /// No description provided for @badgePrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Privé'**
+  String get badgePrivate;
+
+  /// No description provided for @badgeInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation'**
+  String get badgeInvitation;
+
+  /// No description provided for @discoverEyebrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir'**
+  String get discoverEyebrow;
+
+  /// No description provided for @discoverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Événements près de vous'**
+  String get discoverTitle;
+
+  /// No description provided for @discoverFromDevice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autour de votre position'**
+  String get discoverFromDevice;
+
+  /// No description provided for @discoverFromCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autour de {city}'**
+  String discoverFromCity(String city);
+
+  /// No description provided for @discoverEverywhere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partout au Cameroun'**
+  String get discoverEverywhere;
+
+  /// No description provided for @discoverSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un événement, une ville…'**
+  String get discoverSearchHint;
+
+  /// No description provided for @discoverUseLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser ma position'**
+  String get discoverUseLocation;
+
+  /// No description provided for @discoverLocationOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez la localisation pour voir ce qui se passe autour de vous.'**
+  String get discoverLocationOff;
+
+  /// No description provided for @discoverLocationDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez la localisation dans les réglages pour voir ce qui se passe autour de vous.'**
+  String get discoverLocationDenied;
+
+  /// No description provided for @discoverOpenSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get discoverOpenSettings;
+
+  /// No description provided for @discoverAllTypes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get discoverAllTypes;
+
+  /// No description provided for @discoverNear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Près de vous'**
+  String get discoverNear;
+
+  /// No description provided for @discoverElsewhere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ailleurs au Cameroun'**
+  String get discoverElsewhere;
+
+  /// No description provided for @discoverEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de prévu pour l\'instant'**
+  String get discoverEmptyTitle;
+
+  /// No description provided for @discoverEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun événement public ne correspond. Créez le vôtre et rendez-le public !'**
+  String get discoverEmptyBody;
+
+  /// No description provided for @discoverLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les événements.'**
+  String get discoverLoadError;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In fr, this message translates to:
+  /// **'à {km} km'**
+  String distanceKm(String km);
+
+  /// No description provided for @distanceClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'tout près'**
+  String get distanceClose;
+
+  /// No description provided for @goingCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Soyez le premier} =1{1 participant} other{{count} participants}}'**
+  String goingCount(int count);
+
+  /// No description provided for @spotsLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Complet} =1{1 place restante} other{{count} places restantes}}'**
+  String spotsLeft(int count);
+
+  /// No description provided for @seeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get seeAll;
+
+  /// No description provided for @homeNearEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun événement public autour de vous pour l\'instant.'**
+  String get homeNearEmpty;
+
+  /// No description provided for @homeDiscover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get homeDiscover;
+
+  /// No description provided for @joinCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je participe'**
+  String get joinCta;
+
+  /// No description provided for @joinTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien serez-vous ?'**
+  String get joinTitle;
+
+  /// No description provided for @joinConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get joinConfirm;
+
+  /// No description provided for @joinedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous participez'**
+  String get joinedTitle;
+
+  /// No description provided for @joinedPlaces.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 place réservée} other{{count} places réservées}}'**
+  String joinedPlaces(int count);
+
+  /// No description provided for @joinChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get joinChange;
+
+  /// No description provided for @leaveCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne viens plus'**
+  String get leaveCta;
+
+  /// No description provided for @eventFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet événement est complet.'**
+  String get eventFull;
+
+  /// No description provided for @eventAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot des organisateurs'**
+  String get eventAbout;
+
+  /// No description provided for @decreasePlaces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une place de moins'**
+  String get decreasePlaces;
+
+  /// No description provided for @increasePlaces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une place de plus'**
+  String get increasePlaces;
+
+  /// No description provided for @invitationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre invitation'**
+  String get invitationTitle;
+
+  /// No description provided for @invitationFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour {name}'**
+  String invitationFor(String name);
+
+  /// No description provided for @invitationTable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Table {table}'**
+  String invitationTable(String table);
+
+  /// No description provided for @replyAttending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je serai là'**
+  String get replyAttending;
+
+  /// No description provided for @replyDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne pourrai pas'**
+  String get replyDeclined;
+
+  /// No description provided for @replySaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse enregistrée.'**
+  String get replySaved;
+
+  /// No description provided for @visibilityTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui peut le voir ?'**
+  String get visibilityTitle;
+
+  /// No description provided for @visibilityPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Privé'**
+  String get visibilityPrivate;
+
+  /// No description provided for @visibilityPrivateBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls vos invités reçoivent l\'invitation.'**
+  String get visibilityPrivateBody;
+
+  /// No description provided for @visibilityPublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Public'**
+  String get visibilityPublic;
+
+  /// No description provided for @visibilityPublicBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposé aux gens près de la ville choisie ; chacun peut s\'inscrire.'**
+  String get visibilityPublicBody;
+
+  /// No description provided for @eventCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get eventCity;
+
+  /// No description provided for @eventCityRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la ville de l\'événement.'**
+  String get eventCityRequired;
+
+  /// No description provided for @eventAtVenue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis sur le lieu : utiliser ma position'**
+  String get eventAtVenue;
+
+  /// No description provided for @eventAtVenueSet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position du lieu enregistrée'**
+  String get eventAtVenueSet;
+
+  /// No description provided for @eventAtVenueFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position introuvable. La ville suffira.'**
+  String get eventAtVenueFailed;
+
+  /// No description provided for @eventCapacity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de places (facultatif)'**
+  String get eventCapacity;
+
+  /// No description provided for @eventCapacityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. 200'**
+  String get eventCapacityHint;
+
+  /// No description provided for @eventCapacityInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez un nombre entre 1 et 100 000.'**
+  String get eventCapacityInvalid;
+
+  /// No description provided for @profileEyebrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get profileEyebrow;
+
+  /// No description provided for @profileStatOrganised.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisés'**
+  String get profileStatOrganised;
+
+  /// No description provided for @profileStatAttending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Participations'**
+  String get profileStatAttending;
+
+  /// No description provided for @profilePreferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préférences'**
+  String get profilePreferences;
+
+  /// No description provided for @profileShortcuts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccourcis'**
+  String get profileShortcuts;
+
+  /// No description provided for @profileMyEvents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes événements'**
+  String get profileMyEvents;
+
+  /// No description provided for @profileDiscover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir près de moi'**
+  String get profileDiscover;
+
+  /// No description provided for @profileAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get profileAccount;
+
+  /// No description provided for @profileTheme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apparence'**
+  String get profileTheme;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

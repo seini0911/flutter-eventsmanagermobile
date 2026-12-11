@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/aurora.dart';
 import '../../design/design.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../events/events_page.dart';
@@ -27,32 +28,20 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    final items = [
-      (Icons.home_outlined, Icons.home_rounded, t.tabHome),
-      (Icons.palette_outlined, Icons.palette_rounded, t.tabStudio),
-      (Icons.event_outlined, Icons.event_rounded, t.tabEvents),
-      (Icons.storefront_outlined, Icons.storefront_rounded, t.tabVenues),
-      (Icons.person_outline_rounded, Icons.person_rounded, t.tabProfile),
+    final NavItem venues = (icon: Icons.storefront_outlined, selectedIcon: Icons.storefront_rounded, label: t.tabVenues, semanticLabel: t.tabVenuesFull);
+    final items = <NavItem>[
+      (icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: t.tabHome, semanticLabel: null),
+      (icon: Icons.palette_outlined, selectedIcon: Icons.palette_rounded, label: t.tabStudio, semanticLabel: null),
+      (icon: Icons.event_outlined, selectedIcon: Icons.event_rounded, label: t.tabEvents, semanticLabel: null),
+      venues,
+      (icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded, label: t.tabProfile, semanticLabel: null),
     ];
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBarTheme(
-        // Extends the app theme (violet pill, colours): only the labels are smaller, to fit five tabs.
-        data: Theme.of(context).navigationBarTheme.copyWith(
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (s) => josentStyle(size: 11, weight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500, color: context.colors.onSurface),
-          ),
-        ),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          animationDuration: JosentMotion.slow(context),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          destinations: [
-            for (final (icon, selected, label) in items)
-              NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: label, tooltip: ''),
-          ],
-        ),
+      bottomNavigationBar: JosentNavBar(
+        items: items,
+        selected: shell.currentIndex,
+        onSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
       ),
     );
   }
