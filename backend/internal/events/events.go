@@ -31,6 +31,7 @@ var (
 	ErrNotFound = errors.New("not found")
 	ErrConflict = errors.New("a guest with this phone is already invited")
 	ErrClosed   = errors.New("this event is cancelled")
+	ErrFull     = errors.New("this event is full")
 )
 
 // InvalidError explains which field is wrong.
@@ -62,24 +63,42 @@ type Stats struct {
 	CheckedIn       int `json:"checked_in"`
 }
 
-type Event struct {
-	ID        string     `json:"id"`
-	Type      string     `json:"type"`
-	Title     string     `json:"title"`
-	Message   string     `json:"message"`
-	Parts     []Part     `json:"parts"`
-	StartsAt  *time.Time `json:"starts_at"`
-	Status    string     `json:"status"`
-	Stats     Stats      `json:"stats"`
-	CreatedAt time.Time  `json:"created_at"`
+// CityRef names the city a public event is listed in.
+type CityRef struct {
+	Slug string `json:"slug"`
+	Name string `json:"name"`
 }
 
-// EventInput creates or replaces an event's details.
+type Event struct {
+	ID         string     `json:"id"`
+	Type       string     `json:"type"`
+	Title      string     `json:"title"`
+	Message    string     `json:"message"`
+	Parts      []Part     `json:"parts"`
+	StartsAt   *time.Time `json:"starts_at"`
+	Status     string     `json:"status"`
+	Visibility string     `json:"visibility"`
+	City       *CityRef   `json:"city"`
+	Lat        *float64   `json:"lat"`
+	Lng        *float64   `json:"lng"`
+	Capacity   *int       `json:"capacity"`
+	Stats      Stats      `json:"stats"`
+	CreatedAt  time.Time  `json:"created_at"`
+}
+
+// EventInput creates or replaces an event's details. A public event is
+// listed in its city for anyone to find and join; a private one is seen only
+// by the guests the organiser invites.
 type EventInput struct {
-	Type    string `json:"type"`
-	Title   string `json:"title"`
-	Message string `json:"message"`
-	Parts   []Part `json:"parts"`
+	Type       string   `json:"type"`
+	Title      string   `json:"title"`
+	Message    string   `json:"message"`
+	Parts      []Part   `json:"parts"`
+	Visibility string   `json:"visibility"`
+	City       string   `json:"city"`
+	Lat        *float64 `json:"lat"`
+	Lng        *float64 `json:"lng"`
+	Capacity   *int     `json:"capacity"`
 }
 
 type Guest struct {
@@ -152,6 +171,25 @@ func (in *EventInput) clean() error {
 	if utf8.RuneCountInString(in.Message) > 1000 {
 		return invalid("message must be at most 1000 characters")
 	}
+	if in.Visibility == "" {
+		in.Visibility = "private"
+	}
+	if in.Visibility != "private" && in.Visibility != "public" {
+		return invalid("visibility must be private or public")
+	}
+	in.City = strings.TrimSpace(in.City)
+	if in.Visibility == "public" && in.City == "" {
+		return invalid("a public event needs a city")
+	}
+	if (in.Lat == nil) != (in.Lng == nil) {
+		return invalid("give both lat and lng, or neither")
+	}
+	if in.Lat != nil && (*in.Lat < -90 || *in.Lat > 90 || *in.Lng < -180 || *in.Lng > 180) {
+		return invalid("lat or lng out of range")
+	}
+	if in.Capacity != nil && (*in.Capacity < 1 || *in.Capacity > 100000) {
+		return invalid("capacity must be 1 to 100000")
+	}
 	if len(in.Parts) == 0 || len(in.Parts) > 10 {
 		return invalid("the programme needs 1 to 10 parts")
 	}
@@ -176,6 +214,7 @@ func (in *EventInput) clean() error {
 }
 
 const eventColumns = `e.id, e.type, e.title, e.message, e.parts, e.starts_at, e.status, e.created_at,
+	e.visibility, c.slug, c.name, e.lat, e.lng, e.capacity,
 	count(g.id), coalesce(sum(g.places), 0),
 	count(g.id) FILTER (WHERE g.rsvp_status = 'attending'),
 	coalesce(sum(g.rsvp_places) FILTER (WHERE g.rsvp_status = 'attending'), 0),
@@ -186,12 +225,36 @@ const eventColumns = `e.id, e.type, e.title, e.message, e.parts, e.starts_at, e.
 func scanEvent(row pgx.Row) (Event, error) {
 	var e Event
 	s := &e.Stats
+	var slug, name *string
 	err := row.Scan(&e.ID, &e.Type, &e.Title, &e.Message, &e.Parts, &e.StartsAt, &e.Status, &e.CreatedAt,
+		&e.Visibility, &slug, &name, &e.Lat, &e.Lng, &e.Capacity,
 		&s.Guests, &s.Places, &s.Attending, &s.AttendingPlaces, &s.Declined, &s.Pending, &s.CheckedIn)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return e, ErrNotFound
 	}
+	if slug != nil {
+		e.City = &CityRef{Slug: *slug, Name: *name}
+	}
 	return e, err
+}
+
+// eventFrom joins what eventColumns reads.
+const eventFrom = ` FROM event e LEFT JOIN city c ON c.slug = e.city LEFT JOIN guest g ON g.event_id = e.id `
+
+// nullable turns an empty city into NULL.
+func nullable(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+func cityError(err error) error {
+	var pe *pgconn.PgError
+	if errors.As(err, &pe) && pe.Code == "23503" && pe.ConstraintName == "event_city_fkey" {
+		return invalid("unknown city")
+	}
+	return err
 }
 
 // Create starts a new event for the caller.
@@ -202,13 +265,15 @@ func (s *Service) Create(ctx context.Context, p identity.Principal, in EventInpu
 	var e Event
 	err := db.InPlatform(ctx, s.DB, func(tx pgx.Tx) error {
 		var id string
-		if err := tx.QueryRow(ctx, `INSERT INTO event (organiser_id, type, title, message, parts, starts_at)
-			VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-			p.UserID, in.Type, in.Title, in.Message, in.Parts, in.Parts[0].StartsAt).Scan(&id); err != nil {
-			return err
+		if err := tx.QueryRow(ctx, `INSERT INTO event (organiser_id, type, title, message, parts, starts_at,
+				visibility, city, lat, lng, capacity)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+			p.UserID, in.Type, in.Title, in.Message, in.Parts, in.Parts[0].StartsAt,
+			in.Visibility, nullable(in.City), in.Lat, in.Lng, in.Capacity).Scan(&id); err != nil {
+			return cityError(err)
 		}
 		if err := audit.Append(ctx, tx, audit.Entry{ActorUserID: p.UserID, Action: "event.created",
-			SubjectType: "event", SubjectID: id, Data: map[string]any{"type": in.Type}, IP: ip}); err != nil {
+			SubjectType: "event", SubjectID: id, Data: map[string]any{"type": in.Type, "visibility": in.Visibility}, IP: ip}); err != nil {
 			return err
 		}
 		var err error
@@ -222,8 +287,8 @@ func get(ctx context.Context, tx pgx.Tx, organiser, id string) (Event, error) {
 	if !uuidRe.MatchString(id) {
 		return Event{}, ErrNotFound
 	}
-	return scanEvent(tx.QueryRow(ctx, `SELECT `+eventColumns+` FROM event e LEFT JOIN guest g ON g.event_id = e.id
-		WHERE e.id = $1 AND e.organiser_id = $2 GROUP BY e.id`, id, organiser))
+	return scanEvent(tx.QueryRow(ctx, `SELECT `+eventColumns+eventFrom+`
+		WHERE e.id = $1 AND e.organiser_id = $2 GROUP BY e.id, c.slug`, id, organiser))
 }
 
 // Get returns one of the caller's events with its reply counts.
@@ -241,8 +306,8 @@ func (s *Service) Get(ctx context.Context, p identity.Principal, id string) (Eve
 func (s *Service) Mine(ctx context.Context, p identity.Principal) ([]Event, error) {
 	out := []Event{}
 	err := db.InPlatform(ctx, s.DB, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT `+eventColumns+` FROM event e LEFT JOIN guest g ON g.event_id = e.id
-			WHERE e.organiser_id = $1 GROUP BY e.id
+		rows, err := tx.Query(ctx, `SELECT `+eventColumns+eventFrom+`
+			WHERE e.organiser_id = $1 GROUP BY e.id, c.slug
 			ORDER BY (e.starts_at < now() - interval '1 day'), CASE WHEN e.starts_at >= now() - interval '1 day' THEN e.starts_at END,
 				e.starts_at DESC`, p.UserID)
 		if err != nil {
@@ -271,9 +336,11 @@ func (s *Service) Update(ctx context.Context, p identity.Principal, id string, i
 		if _, err := get(ctx, tx, p.UserID, id); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `UPDATE event SET type = $2, title = $3, message = $4, parts = $5, starts_at = $6, updated_at = now()
-			WHERE id = $1`, id, in.Type, in.Title, in.Message, in.Parts, in.Parts[0].StartsAt); err != nil {
-			return err
+		if _, err := tx.Exec(ctx, `UPDATE event SET type = $2, title = $3, message = $4, parts = $5, starts_at = $6,
+				visibility = $7, city = $8, lat = $9, lng = $10, capacity = $11, updated_at = now()
+			WHERE id = $1`, id, in.Type, in.Title, in.Message, in.Parts, in.Parts[0].StartsAt,
+			in.Visibility, nullable(in.City), in.Lat, in.Lng, in.Capacity); err != nil {
+			return cityError(err)
 		}
 		var err error
 		e, err = get(ctx, tx, p.UserID, id)

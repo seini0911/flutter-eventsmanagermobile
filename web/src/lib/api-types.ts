@@ -1685,6 +1685,266 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cities events can be listed in, with their centre */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cities by name */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["City"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public events that have not ended. With a position, those within radius_km come first; each group by date. */
+        get: {
+            parameters: {
+                query?: {
+                    lat?: number;
+                    lng?: number;
+                    /** @description A city slug, used as the position when lat/lng are absent */
+                    city?: string;
+                    radius_km?: number;
+                    type?: components["schemas"]["EventType"];
+                    /** @description Words in the title or the city */
+                    q?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Public events */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEvent"][];
+                    };
+                };
+                400: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/discover/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        /** One public event (cancelled ones stay readable) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Public event */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEvent"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/discover/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join a public event, or change the number of places. An invitation already sent to my phone becomes mine. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        places: number;
+                        note?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description My place */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Attendance"];
+                    };
+                };
+                400: components["responses"]["Problem"];
+                404: components["responses"]["Problem"];
+                /** @description event_full or event_cancelled */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/discover/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** No longer coming; joining again is still possible */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["eventId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description My place */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Attendance"];
+                    };
+                };
+                404: components["responses"]["Problem"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/participations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events I am a guest of (public events I joined, private invitations to my phone number), upcoming first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Participations */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Participation"][];
+                    };
+                };
+                401: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tenants/{tid}/audit": {
         parameters: {
             query?: {
@@ -1976,6 +2236,82 @@ export interface components {
             message?: string;
             /** @description The programme, stored in start order */
             parts: components["schemas"]["EventPart"][];
+            visibility?: components["schemas"]["Visibility"];
+            /** @description City slug from /v1/cities; required when public */
+            city?: string;
+            /** @description The venue's position (with lng); else the city centre is used */
+            lat?: number | null;
+            lng?: number | null;
+            /** @description Places that can be confirmed in all */
+            capacity?: number | null;
+        };
+        /**
+         * @description private: only invited guests; public: listed in its city for anyone to find and join
+         * @default private
+         * @enum {string}
+         */
+        Visibility: "private" | "public";
+        CityRef: {
+            slug: string;
+            name: string;
+        };
+        City: {
+            /** @example douala */
+            slug: string;
+            /** @example Douala */
+            name: string;
+            region: string;
+            lat: number;
+            lng: number;
+        };
+        /** @description What anyone sees of a public event; no guest list, no phone numbers */
+        PublicEvent: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["EventType"];
+            title: string;
+            message: string;
+            parts: components["schemas"]["EventPart"][];
+            /** Format: date-time */
+            starts_at: string | null;
+            /** @enum {string} */
+            status: "active" | "cancelled";
+            city: components["schemas"]["CityRef"];
+            lat: number;
+            lng: number;
+            /** @description From the position asked about */
+            distance_km: number | null;
+            host: string;
+            /** @description Confirmed places */
+            going: number;
+            capacity: number | null;
+            spots_left: number | null;
+        };
+        Attendance: {
+            /** @description Opens the personal page /i/{code} */
+            invite_code: string;
+            rsvp_status: components["schemas"]["RSVPStatus"];
+            rsvp_places: number;
+        };
+        Participation: {
+            invite_code: string;
+            rsvp_status: components["schemas"]["RSVPStatus"];
+            rsvp_places: number;
+            places: number;
+            event: {
+                /** Format: uuid */
+                id: string;
+                type: components["schemas"]["EventType"];
+                title: string;
+                parts: components["schemas"]["EventPart"][];
+                /** Format: date-time */
+                starts_at: string | null;
+                /** @enum {string} */
+                status: "active" | "cancelled";
+                visibility: components["schemas"]["Visibility"];
+                city: components["schemas"]["CityRef"] | null;
+                host: string;
+            };
         };
         Event: {
             /** Format: uuid */
@@ -1988,6 +2324,11 @@ export interface components {
             starts_at: string | null;
             /** @enum {string} */
             status: "active" | "cancelled";
+            visibility: components["schemas"]["Visibility"];
+            city: components["schemas"]["CityRef"] | null;
+            lat: number | null;
+            lng: number | null;
+            capacity: number | null;
             stats: {
                 guests: number;
                 places: number;

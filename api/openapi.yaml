@@ -23,6 +23,7 @@ tags:
   - { name: config, description: "Versioned, schema-validated institution settings and workflow simulation" }
   - { name: payments, description: "Payments through licensed aggregators; JOSENT never holds third-party funds" }
   - { name: events, description: "Private events, guests and personal invitations (flows 3 and 4)" }
+  - { name: discover, description: "Public events near you: find, join, and the events I am a guest of" }
   - { name: audit, description: "The append-only, hash-chained audit log" }
   - { name: ops, description: "Health, readiness, version and metrics" }
 security:
@@ -538,6 +539,75 @@ paths:
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
 
+  /v1/cities:
+    get:
+      tags: [discover]
+      summary: Cities events can be listed in, with their centre
+      security: []
+      responses:
+        "200": { description: Cities by name, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/City" } } } } }
+  /v1/discover:
+    get:
+      tags: [discover]
+      summary: Public events that have not ended. With a position, those within radius_km come first; each group by date.
+      security: []
+      parameters:
+        - { name: lat, in: query, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: lng, in: query, schema: { type: number, minimum: -180, maximum: 180 } }
+        - { name: city, in: query, description: "A city slug, used as the position when lat/lng are absent", schema: { type: string } }
+        - { name: radius_km, in: query, schema: { type: number, default: 50 } }
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/EventType" } }
+        - { name: q, in: query, description: Words in the title or the city, schema: { type: string, maxLength: 60 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 30 } }
+      responses:
+        "200": { description: Public events, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PublicEvent" } } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+  /v1/discover/{id}:
+    parameters: [{ $ref: "#/components/parameters/eventId" }]
+    get:
+      tags: [discover]
+      summary: One public event (cancelled ones stay readable)
+      security: []
+      responses:
+        "200": { description: Public event, content: { application/json: { schema: { $ref: "#/components/schemas/PublicEvent" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/discover/{id}/join:
+    parameters: [{ $ref: "#/components/parameters/eventId" }]
+    post:
+      tags: [discover]
+      summary: Join a public event, or change the number of places. An invitation already sent to my phone becomes mine.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [places]
+              additionalProperties: false
+              properties:
+                places: { type: integer, minimum: 1, maximum: 10 }
+                note: { type: string, maxLength: 300 }
+      responses:
+        "200": { description: My place, content: { application/json: { schema: { $ref: "#/components/schemas/Attendance" } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { description: "event_full or event_cancelled", content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+  /v1/discover/{id}/leave:
+    parameters: [{ $ref: "#/components/parameters/eventId" }]
+    post:
+      tags: [discover]
+      summary: No longer coming; joining again is still possible
+      responses:
+        "200": { description: My place, content: { application/json: { schema: { $ref: "#/components/schemas/Attendance" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/participations:
+    get:
+      tags: [discover]
+      summary: Events I am a guest of (public events I joined, private invitations to my phone number), upcoming first
+      responses:
+        "200": { description: Participations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Participation" } } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+
   /v1/tenants/{tid}/audit:
     parameters: [{ $ref: "#/components/parameters/tid" }, { $ref: "#/components/parameters/before" }, { $ref: "#/components/parameters/limit" }]
     get:
@@ -730,9 +800,35 @@ components:
         title: { type: string, minLength: 1, maxLength: 120 }
         message: { type: string, maxLength: 1000, description: "A few words from the hosts, shown on the invitation" }
         parts: { type: array, minItems: 1, maxItems: 10, items: { $ref: "#/components/schemas/EventPart" }, description: "The programme, stored in start order" }
-    Event:
+        visibility: { $ref: "#/components/schemas/Visibility" }
+        city: { type: string, description: "City slug from /v1/cities; required when public" }
+        lat: { type: [number, "null"], minimum: -90, maximum: 90, description: "The venue's position (with lng); else the city centre is used" }
+        lng: { type: [number, "null"], minimum: -180, maximum: 180 }
+        capacity: { type: [integer, "null"], minimum: 1, maximum: 100000, description: Places that can be confirmed in all }
+    Visibility:
+      type: string
+      enum: [private, public]
+      default: private
+      description: "private: only invited guests; public: listed in its city for anyone to find and join"
+    CityRef:
       type: object
-      required: [id, type, title, message, parts, starts_at, status, stats, created_at]
+      required: [slug, name]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+    City:
+      type: object
+      required: [slug, name, region, lat, lng]
+      properties:
+        slug: { type: string, examples: [douala] }
+        name: { type: string, examples: [Douala] }
+        region: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+    PublicEvent:
+      type: object
+      description: What anyone sees of a public event; no guest list, no phone numbers
+      required: [id, type, title, message, parts, starts_at, status, city, lat, lng, distance_km, host, going, capacity, spots_left]
       properties:
         id: { type: string, format: uuid }
         type: { $ref: "#/components/schemas/EventType" }
@@ -741,6 +837,58 @@ components:
         parts: { type: array, items: { $ref: "#/components/schemas/EventPart" } }
         starts_at: { type: [string, "null"], format: date-time }
         status: { type: string, enum: [active, cancelled] }
+        city: { $ref: "#/components/schemas/CityRef" }
+        lat: { type: number }
+        lng: { type: number }
+        distance_km: { type: [number, "null"], description: From the position asked about }
+        host: { type: string }
+        going: { type: integer, description: Confirmed places }
+        capacity: { type: [integer, "null"] }
+        spots_left: { type: [integer, "null"] }
+    Attendance:
+      type: object
+      required: [invite_code, rsvp_status, rsvp_places]
+      properties:
+        invite_code: { type: string, description: "Opens the personal page /i/{code}" }
+        rsvp_status: { $ref: "#/components/schemas/RSVPStatus" }
+        rsvp_places: { type: integer }
+    Participation:
+      type: object
+      required: [invite_code, rsvp_status, rsvp_places, places, event]
+      properties:
+        invite_code: { type: string }
+        rsvp_status: { $ref: "#/components/schemas/RSVPStatus" }
+        rsvp_places: { type: integer }
+        places: { type: integer }
+        event:
+          type: object
+          required: [id, type, title, parts, starts_at, status, visibility, city, host]
+          properties:
+            id: { type: string, format: uuid }
+            type: { $ref: "#/components/schemas/EventType" }
+            title: { type: string }
+            parts: { type: array, items: { $ref: "#/components/schemas/EventPart" } }
+            starts_at: { type: [string, "null"], format: date-time }
+            status: { type: string, enum: [active, cancelled] }
+            visibility: { $ref: "#/components/schemas/Visibility" }
+            city: { oneOf: [{ $ref: "#/components/schemas/CityRef" }, { type: "null" }] }
+            host: { type: string }
+    Event:
+      type: object
+      required: [id, type, title, message, parts, starts_at, status, visibility, city, lat, lng, capacity, stats, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/EventType" }
+        title: { type: string }
+        message: { type: string }
+        parts: { type: array, items: { $ref: "#/components/schemas/EventPart" } }
+        starts_at: { type: [string, "null"], format: date-time }
+        status: { type: string, enum: [active, cancelled] }
+        visibility: { $ref: "#/components/schemas/Visibility" }
+        city: { oneOf: [{ $ref: "#/components/schemas/CityRef" }, { type: "null" }] }
+        lat: { type: [number, "null"] }
+        lng: { type: [number, "null"] }
+        capacity: { type: [integer, "null"] }
         stats:
           type: object
           required: [guests, places, attending, attending_places, declined, pending, checked_in]

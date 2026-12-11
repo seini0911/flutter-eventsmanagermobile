@@ -6,3 +6,4 @@ openapi.yaml:
     - '#/paths/~1readyz/get/responses'
     - '#/paths/~1metrics/get/responses'
     - '#/paths/~1v1~1version/get/responses'
+    - '#/paths/~1v1~1cities/get/responses'
